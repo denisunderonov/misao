@@ -13,15 +13,14 @@ test('ответы второй части раскрываются и соде�
   await expect(details).not.toHaveAttribute('open', '');
 });
 
-test('карточки без подписей, метка new и выделение сообщения', async ({ page }, testInfo) => {
+test('карточки без подписей и выделение сообщения', async ({ page }, testInfo) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('requestfailed', request => errors.push(request.url()));
   await page.goto('./#/subjects/mathematics');
   await expect(page.locator('.material-card p, .course-card p')).toHaveCount(0);
   const card = page.locator('a[href$="/homework/review-7-9-part-2"]');
-  await expect(card.locator('.new-badge')).toBeVisible();
-  await expect(page.locator('.new-badge')).toHaveCount(1);
+  await expect(card.locator('.new-badge')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({path: testInfo.outputPath('cards.png'), fullPage:true});
   await card.click();

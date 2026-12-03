@@ -1,3 +1,9 @@
+media:
+  input: public/uploads
+  output: /uploads
+  rename: safe
+  extensions: [pdf, doc, docx, odt, xls, xlsx, ods, csv, ppt, pptx, odp, txt, md, zip, rar, 7z, py, ipynb, sql, json, jpg, jpeg, png, gif, webp]
+
 content:
   - name: site
     label: Настройки сайта
@@ -106,6 +112,13 @@ content:
           format: yyyy-MM-dd
           time: false
       - { name: published, label: Опубликовать тему, type: boolean }
+      - { name: attachmentsFirst, label: Показывать файлы в начале, type: boolean }
+      - name: attachments
+        label: Прикреплённые файлы
+        type: file
+        options:
+          multiple: true
+          unique: true
       - { name: body, label: Объяснение темы, type: rich-text, required: true }
 
   - name: assignments
@@ -153,6 +166,13 @@ content:
           format: yyyy-MM-dd
           time: false
       - { name: published, label: Опубликовать задание, type: boolean }
+      - { name: attachmentsFirst, label: Показывать файлы в начале, type: boolean }
+      - name: attachments
+        label: Прикреплённые файлы
+        type: file
+        options:
+          multiple: true
+          unique: true
       - { name: body, label: Условия задания и дополнительная информация, type: rich-text, required: true }
 
 settings:

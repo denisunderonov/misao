@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -55,6 +55,27 @@ describe('Проверка учебных материалов перед пуб
     Object.assign(input[collection][0], { summary: 'Устаревшая подпись' });
     const result = await validateContent(input);
     expect(result[collection][0]).not.toHaveProperty('summary');
+  });
+
+  it('сохраняет настройку размещения файлов и проверяет её тип', () => {
+    const input = fixture();
+    Object.assign(input.topics[0], { attachmentsFirst: true });
+    expect(validateContent(input).topics[0].attachmentsFirst).toBe(true);
+    expect(validateContent(input).assignments[0].attachmentsFirst).toBe(false);
+    Object.assign(input.topics[0], { attachmentsFirst: 'true' });
+    expect(() => validateContent(input)).toThrow();
+  });
+
+  it.each(['topics', 'assignments'] as const)('сохраняет список вложений %s', (collection) => {
+    const input = fixture();
+    Object.assign(input[collection][0], { attachments: ['/uploads/пример.pdf', '/uploads/code.py'] });
+    expect(validateContent(input)[collection][0].attachments).toEqual(['/uploads/пример.pdf', '/uploads/code.py']);
+  });
+
+  it.each(['https://example.com/a.pdf', '/uploads/../index.html', '/uploads/%2e%2e/a.pdf', '/uploads/evil.html', '/uploads/a.pdf?x=1'])('отклоняет небезопасное вложение %s', (attachment) => {
+    const input = fixture();
+    Object.assign(input.topics[0], { attachments: [attachment] });
+    expect(() => validateContent(input)).toThrow();
   });
 
   it('принимает одинаковый slug теории и ДЗ: у них разные адреса', async () => {
@@ -195,6 +216,24 @@ describe('Безопасный YAML frontmatter', () => {
   it.each(['---\ntitle: Probe', 'title: Probe\n---\nBody', '---\ntitle: A\ntitle: B\n---\nBody', '---\nx: !!js/function function(){}\n---\nBody'])('отклоняет неполные или неоднозначные метаданные %#', async (source) => {
     await writeFile(path.join(repository, 'content/topics/probe.md'), source);
     expect(() => loadContent(repository)).toThrow(/frontmatter/i);
+  });
+  it('отклоняет отсутствующий файл и принимает существующий', async () => {
+    const source = ['---', 'subject: mathematics', 'section: algebra', 'slug: files', 'title: Файлы',
+      'order: 1', 'updatedAt: 2026-12-03', 'attachments:', '  - /uploads/task.pdf', '---', '', 'Текст.'].join('\n');
+    await writeFile(path.join(repository, 'content/topics/probe.md'), source);
+    expect(() => loadContent(repository)).toThrow(/task.pdf/);
+    await mkdir(path.join(repository, 'public/uploads'), { recursive: true });
+    await writeFile(path.join(repository, 'public/uploads/task.pdf'), 'PDF fixture');
+    expect(loadContent(repository).topics[0].attachments).toEqual(['/uploads/task.pdf']);
+  });
+  it('не разрешает ссылку на файл за пределами каталога вложений', async () => {
+    const source = ['---', 'subject: mathematics', 'section: algebra', 'slug: files', 'title: Файлы',
+      'order: 1', 'updatedAt: 2026-12-03', 'attachments:', '  - /uploads/task.pdf', '---', '', 'Текст.'].join('\n');
+    await writeFile(path.join(repository, 'content/topics/probe.md'), source);
+    await mkdir(path.join(repository, 'public/uploads'), { recursive: true });
+    await writeFile(path.join(repository, 'private.pdf'), 'private');
+    await symlink(path.join(repository, 'private.pdf'), path.join(repository, 'public/uploads/task.pdf'));
+    expect(() => loadContent(repository)).toThrow(/Invalid attachment/);
   });
   it.each(['\n', '\r\n'])('читает YAML, дату, кириллицу и Markdown с EOL %#', async (eol) => {
     const source = ['---', 'subject: mathematics', 'section: algebra', 'slug: test', 'title: Тест',

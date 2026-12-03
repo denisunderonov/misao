@@ -47,9 +47,13 @@ describe('Pages CMS редактирует тот же контент, кото�
     expect(assignments.fields.find((field) => field.name === 'body')?.type).toBe('rich-text');
   });
 
-  it('редактор текстовых материалов не предлагает загрузку файлов', () => {
-    expect(config).not.toHaveProperty('media');
-    const fields = config.content.flatMap((entry) => entry.fields);
-    expect(fields.some((field) => field.name === 'pdf' || field.type === 'file')).toBe(false);
+  it('позволяет прикреплять несколько файлов к темам и заданиям', () => {
+    expect(config).toMatchObject({ media: { input: 'public/uploads', output: '/uploads' } });
+    for (const name of ['topics', 'assignments']) {
+      expect(config.content.find((entry) => entry.name === name)?.fields.find((field) => field.name === 'attachmentsFirst')).toMatchObject({ type: 'boolean' });
+      expect(config.content.find((entry) => entry.name === name)?.fields.find((field) => field.name === 'attachments')).toMatchObject({
+        type: 'file', options: { multiple: true },
+      });
+    }
   });
 });

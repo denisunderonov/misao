@@ -6,7 +6,6 @@ title: 'Домашнее задание №1'
 order: 1
 updatedAt: '2026-11-27'
 published: true
-isNew: true
 ---
 
 Решите задачи в тренажёре Sheets Academy:

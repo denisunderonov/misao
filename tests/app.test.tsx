@@ -18,12 +18,12 @@ vi.mock('../src/lib/content', () => ({
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Уравнения', summary: 'Проверяем Markdown', order: 1,
       updatedAt: '2026-11-18', published: true,
       body: '## Пример\n\n**Важное правило**\n\n| x | 2x |\n| - | - |\n| 3 | 6 |\n\n<script>window.__unsafe = true</script>\n\n[Опасная ссылка](javascript:alert(1))\n\n$\\frac{1}{2}$\n\n$$\nx^2+2x+1\n$$',
-    }],
+    }, { subject: 'math', section: 'algebra', slug: 'topic-files', title: 'Тема с файлами', order: 2, updatedAt: '2026-12-03', body: 'Материал', attachmentsFirst: true, attachments: ['/uploads/пример.pdf', '/uploads/code.py'] }],
     assignments: [{
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Практика уравнений', summary: 'Задание на дом', order: 1,
       updatedAt: '2026-11-18', published: true,
       body: '## Выполните работу\n\n**Решите сами:**\n\n1. 2x = 6\n2. x + 5 = 9\n3. 3x = 12\n4. x − 7 = 1\n5. x / 2 = 5\n\nТри одинаковые тетради стоят 90 рублей. Найдите цену одной тетради.',
-    }],
+    }, { subject: 'math', section: 'algebra', slug: 'homework-files', title: 'Задание с файлами', order: 2, updatedAt: '2026-12-03', body: 'Условие', attachments: ['/uploads/таблица.xlsx'] }],
   },
   assetUrl: (path: string) => `/test-base/${path.replace(/^\/+/, '')}`,
   topicPath: (subject: string, slug: string) => `/subjects/${subject}/topics/${slug}`,
@@ -105,9 +105,37 @@ describe('Чтение материалов и состояния интерфе
     expect(screen.queryByRole('heading', { name: 'Пример' })).not.toBeInTheDocument();
   });
 
+  it.each([
+    ['/subjects/math/topics/topic-files', 'пример.pdf', '/test-base/uploads/пример.pdf'],
+    ['/subjects/math/homework/homework-files', 'таблица.xlsx', '/test-base/uploads/таблица.xlsx'],
+  ])('показывает скачивание вложений на странице %s', (route, name, href) => {
+    render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>);
+    const link = screen.getByRole('link', { name });
+    expect(link).toHaveAttribute('href', href);
+    expect(link).toHaveAttribute('download');
+  });
+
+  it.each([
+    ['/subjects/math/topics/topic-files', true],
+    ['/subjects/math/homework/homework-files', false],
+  ])('размещает файлы относительно текста согласно настройке %s', (route, first) => {
+    render(<MemoryRouter initialEntries={[route]}><App /></MemoryRouter>);
+    const article = screen.getByRole('article');
+    const attachments = within(article).getByRole('region', { name: 'Прикреплённые файлы' });
+    const body = within(article).getByText(first ? 'Материал' : 'Условие');
+    expect(Boolean(attachments.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(first);
+  });
+
   it('показывает ссылку автора в footer из настроек сайта', () => {
     render(<MemoryRouter><App /></MemoryRouter>);
     const footer = within(screen.getByRole('contentinfo'));
+    const email = footer.getByRole('link', { name: 'Написать на почту', exact: true });
+    const telegram = footer.getByRole('link', { name: 'Открыть Telegram', exact: true });
+    expect(email).toHaveAttribute('href', 'mailto:denisunderonov2@gmail.com');
+    expect(telegram).toHaveAttribute('href', 'https://t.me/denisunderonov');
+    expect(email.querySelector('svg')).toBeInTheDocument();
+    expect(telegram.querySelector('svg')).toBeInTheDocument();
+    expect(footer.queryByText('Email:')).not.toBeInTheDocument();
     expect(footer.getByRole('link', { name: 'Github', exact: true })).toHaveAttribute('href', 'https://github.com/example');
     expect(footer.getByText(/Дизайн и разработка сайта:/)).toBeInTheDocument();
     expect(footer.getByText('© 2026', { exact: true })).toBeInTheDocument();

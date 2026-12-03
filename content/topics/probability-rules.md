@@ -6,7 +6,6 @@ title: 'Правило сложения и умножения событий'
 order: 2
 updatedAt: '2026-11-27'
 published: true
-isNew: true
 ---
 
 ## Правило сложения: событие A или B

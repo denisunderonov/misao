@@ -10,8 +10,14 @@
           "id": "algebra",
           "title": "Повторение 7–9 классов",
           "order": 1
+        },
+        {
+          "id": "nth-roots",
+          "title": "Корень n-й степени",
+          "order": 2
         }
-      ]
+      ],
+      "isUpdated": true
     },
     {
       "id": "information-basics",
@@ -24,8 +30,7 @@
           "title": "Электронные таблицы",
           "order": 1
         }
-      ],
-      "isUpdated": true
+      ]
     },
     {
       "id": "it-mathematics",

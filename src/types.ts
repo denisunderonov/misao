@@ -36,6 +36,8 @@ export interface Topic {
   updatedAt: string;
   published?: boolean;
   body: string;
+  attachments?: string[];
+  attachmentsFirst?: boolean;
 }
 
 export type Assignment = Topic;

@@ -6,7 +6,6 @@ title: 'Повторение 7–9 класса. Часть 2'
 order: 2
 updatedAt: '2026-11-25'
 published: true
-isNew: true
 ---
 
 ## 1. Рациональные уравнения

@@ -12,6 +12,15 @@ const accessibleCardName = (item: { title: string; isNew?: boolean; isUpdated?: 
 const subjectRoute = (id: string) => `#/subjects/${encodeURIComponent(id)}`;
 const topicRoute = (item: { subject: string; slug: string }) => `${subjectRoute(item.subject)}/topics/${encodeURIComponent(item.slug)}`;
 const homeworkRoute = (item: { subject: string; slug: string }) => `${subjectRoute(item.subject)}/homework/${encodeURIComponent(item.slug)}`;
+async function expectAttachments(page: Page, item: { attachments?: string[] }) {
+  const files = item.attachments ?? [];
+  const links = page.locator('article .attachments a[download]');
+  await expect(links).toHaveCount(files.length);
+  for (const [index, file] of files.entries()) {
+    await expect(links.nth(index)).toHaveText(file.split('/').at(-1)!);
+    await expect(links.nth(index)).toHaveAttribute('href', `/misao${file}`);
+  }
+}
 const emptySubject = course.subjects.find((item: { id: string }) =>
   ![...course.topics, ...course.assignments].some((material: { subject: string }) => material.subject === item.id));
 let pageErrors: string[] = [];
@@ -45,6 +54,8 @@ test('главная показывает актуальные дисципли�
   await expect(page.locator('.course-card p')).toHaveCount(0);
   if (!course.subjects.length) await expect(page.getByText('Дисциплины пока не добавлены', { exact: true })).toBeVisible();
   const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Написать на почту', exact: true })).toHaveAttribute('href', 'mailto:denisunderonov2@gmail.com');
+  await expect(footer.getByRole('link', { name: 'Открыть Telegram', exact: true })).toHaveAttribute('href', 'https://t.me/denisunderonov');
   await expect(footer.getByRole('link', { name: 'Github', exact: true })).toHaveAttribute('href', course.site.githubUrl);
   await expect(footer).toContainText('Дизайн и разработка сайта:');
   await expect(footer).toContainText('© 2026');
@@ -102,7 +113,7 @@ test('база знаний содержит объяснение без ска�
   await knowledgeLink.click();
   await expect(page.locator('article > h1')).toHaveText(topic.title);
   await expect(page.locator('article .prose').first()).not.toBeEmpty();
-  await expect(page.locator('a[download]')).toHaveCount(0);
+  await expectAttachments(page, topic);
 });
 
 test('сетки материалов переносят длинные названия и новые карточки без наложений', async ({ page }) => {
@@ -151,8 +162,7 @@ test('домашнее задание открывается отдельно и
   await homeworkLink.click();
   await expect(page.locator('article > h1')).toHaveText(assignment.title);
   await expect(page.locator('article .prose').first()).not.toBeEmpty();
-  await expect(page.locator('a[download], a[href$=".pdf" i]')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /скачать|pdf/i })).toHaveCount(0);
+  await expectAttachments(page, assignment);
 });
 
 test('прямые ссылки и перезагрузка работают для теории и ДЗ под GitHub Pages base', async ({ page }) => {
@@ -166,7 +176,7 @@ test('прямые ссылки и перезагрузка работают д�
     await expect(page.locator('article > h1')).toHaveText(item.title);
     await page.reload();
     await expect(page.locator('article > h1')).toHaveText(item.title);
-    await expect(page.locator('a[download]')).toHaveCount(0);
+    await expectAttachments(page, item);
     await page.locator(`main a[href="${subjectRoute(item.subject)}"]`).click();
     await expect(page.getByRole('heading', { name: 'База знаний', exact: true })).toBeVisible();
     await page.goBack();

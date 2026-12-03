@@ -23,9 +23,20 @@ const subjectSchema = z.object({
   color: z.enum(['blue', 'mint', 'violet', 'peach']),
   sections: z.array(z.object({ id: identifier, title: text, order })),
 });
+// Serve only ordinary course files from the repository's upload directory.
+const allowedExtensions = new Set(['pdf', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp', 'txt', 'md', 'zip', 'rar', '7z', 'py', 'ipynb', 'sql', 'json', 'jpg', 'jpeg', 'png', 'gif', 'webp']);
+const attachmentPath = z.string().refine((value) => {
+  if (!/^\/uploads\/[^?#%\\\u0000-\u001f\u007f]+$/u.test(value)) return false;
+  const segments = value.slice('/uploads/'.length).split('/');
+  if (segments.some((segment) => !segment || segment === '.' || segment === '..')) return false;
+  const extension = path.extname(segments.at(-1)).slice(1).toLowerCase();
+  return allowedExtensions.has(extension);
+}, 'Use a supported file in /uploads/');
 const topicSchema = z.object({
   subject: identifier, section: identifier, slug: identifier, title: text, isNew: z.boolean().default(false), isUpdated: z.boolean().default(false),
   order, updatedAt: date, published: z.boolean().default(true), body: text,
+  attachmentsFirst: z.boolean().default(false),
+  attachments: z.preprocess((value) => value === null ? undefined : value, z.array(attachmentPath).refine((files) => new Set(files).size === files.length, 'Duplicate attachments').default([])),
 });
 
 function assertUnique(values, label) {
@@ -82,5 +93,16 @@ export function loadContent(rootDir) {
   }
   const topics = loadCollection('topics');
   const assignments = loadCollection('assignments');
-  return validateContent({ site, subjects, topics, assignments });
+  const content = validateContent({ site, subjects, topics, assignments });
+  const uploadsDir = path.resolve(rootDir, 'public/uploads');
+  for (const material of [...content.topics, ...content.assignments]) {
+    for (const attachment of material.attachments) {
+      const target = path.join(uploadsDir, attachment.slice('/uploads/'.length));
+      if (!fs.existsSync(target) || !fs.statSync(target).isFile()) throw new Error(`Attachment not found: ${attachment}`);
+      const realRoot = fs.realpathSync(uploadsDir);
+      const realTarget = fs.realpathSync(target);
+      if (!realTarget.startsWith(realRoot + path.sep)) throw new Error(`Invalid attachment: ${attachment}`);
+    }
+  }
+  return content;
 }

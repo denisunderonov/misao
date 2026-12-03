@@ -7,6 +7,7 @@ import {
   useLocation,
   useParams,
 } from "react-router-dom";
+import { Mail } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -286,6 +287,17 @@ function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="container footer-inner">
+        <div className="footer-contacts">
+          <a href="mailto:denisunderonov2@gmail.com" aria-label="Написать на почту" title="Написать на почту">
+            <Mail size={27} strokeWidth={1.8} aria-hidden="true" />
+          </a>
+          <a href="https://t.me/denisunderonov" aria-label="Открыть Telegram" title="Открыть Telegram">
+            <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="11" fill="currentColor" />
+              <path d="M18.1 7.3 5.8 12.1c-.7.3-.7.7-.1.9l3.2 1 1.2 3.6c.1.4.1.5.5.5.3 0 .4-.1.6-.3l1.5-1.5 3.1 2.3c.6.3 1 .2 1.1-.5l2.1-9.8c.2-.8-.3-1.2-.9-1Zm-2.1 2-5.1 4.6-.2 2.2-1-3.1 5.9-3.7c.3-.2.5-.1.4 0Z" fill="var(--background)" />
+            </svg>
+          </a>
+        </div>
         <p>
           Дизайн и разработка сайта:{" "}
           <a className="footer-link" href={site.githubUrl}>
@@ -484,6 +496,20 @@ function MarkdownBody({ body }: { body: string }) {
   );
 }
 
+function Attachments({ files }: { files?: string[] }) {
+  if (!files?.length) return null;
+  return (
+    <section className="prose attachments" aria-labelledby="attachments-heading">
+      <h2 id="attachments-heading">Прикреплённые файлы</h2>
+      <ul>
+        {files.map((file) => (
+          <li key={file}><a href={assetUrl(file)} download>{file.split("/").at(-1)}</a></li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function TopicPage() {
   const { subjectId, slug } = useParams();
   const subject = subjects.find((item) => item.id === subjectId);
@@ -508,7 +534,9 @@ function TopicPage() {
             <p><a href="https://www.youtube.com/watch?v=8u6xaEYGLa0" target="_blank" rel="noreferrer">Открыть видео на YouTube</a></p>
           </div>
         )}
+        {topic.attachmentsFirst && <Attachments files={topic.attachments} />}
         <MarkdownBody body={topic.body} />
+        {!topic.attachmentsFirst && <Attachments files={topic.attachments} />}
       </article>
     </div>
   );
@@ -530,9 +558,11 @@ function HomeworkPage() {
       >
         ← {subject.title}
       </Link>
-      <article className={`topic-article ${["python-homework-1-factorial", "python-homework-1-median"].includes(assignment.slug) ? "python-homework" : ""}`}>
+      <article className="topic-article">
         <h1 className="page-title topic-title">{assignment.title}</h1>
+        {assignment.attachmentsFirst && <Attachments files={assignment.attachments} />}
         <MarkdownBody body={assignment.body} />
+        {!assignment.attachmentsFirst && <Attachments files={assignment.attachments} />}
       </article>
     </div>
   );

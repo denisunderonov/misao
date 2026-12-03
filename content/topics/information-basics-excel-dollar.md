@@ -1,6 +1,4 @@
 ---
-isNew: true
-isUpdated: false
 title: Знак $ в формулах Excel
 subject: information-basics
 section: spreadsheets
