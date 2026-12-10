@@ -6,7 +6,6 @@ title: 'Условная вероятность'
 order: 3
 updatedAt: '2026-12-03'
 published: true
-isNew: true
 attachmentsFirst: true
 attachments:
   - /uploads/2 занятие.pdf

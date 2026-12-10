@@ -12,13 +12,13 @@ vi.mock('../src/lib/content', () => ({
     site: { title: 'Тестовый сайт', shortTitle: 'Тест', description: 'Объяснения и задания', academicYear: '2026', footer: 'Учебные материалы', adminUrl: '', githubUrl: 'https://github.com/example', demo: false },
     subjects: [
       { id: 'math', title: 'Математика', icon: 'calculator', color: 'blue', sections: [{ id: 'algebra', title: 'Алгебра', order: 1 }] },
-      { id: 'empty', title: 'Пустая дисциплина', icon: 'book', color: 'mint', sections: [] },
+      { id: 'empty', title: 'Пустая дисциплина', icon: 'book', color: 'mint', sections: [], isUpdated: true },
     ],
     topics: [{
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Уравнения', summary: 'Проверяем Markdown', order: 1,
       updatedAt: '2026-11-18', published: true,
       body: '## Пример\n\n**Важное правило**\n\n| x | 2x |\n| - | - |\n| 3 | 6 |\n\n<script>window.__unsafe = true</script>\n\n[Опасная ссылка](javascript:alert(1))\n\n$\\frac{1}{2}$\n\n$$\nx^2+2x+1\n$$',
-    }, { subject: 'math', section: 'algebra', slug: 'topic-files', title: 'Тема с файлами', order: 2, updatedAt: '2026-12-03', body: 'Материал', attachmentsFirst: true, attachments: ['/uploads/пример.pdf', '/uploads/code.py'] }],
+    }, { subject: 'math', section: 'algebra', slug: 'topic-files', title: 'Тема с файлами', isNew: true, order: 2, updatedAt: '2026-12-03', body: 'Материал', attachmentsFirst: true, attachments: ['/uploads/пример.pdf', '/uploads/code.py'] }],
     assignments: [{
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Практика уравнений', summary: 'Задание на дом', order: 1,
       updatedAt: '2026-11-18', published: true,
@@ -68,6 +68,14 @@ describe('Чтение материалов и состояния интерфе
     const unsafeLink = screen.getByText('Опасная ссылка');
     expect(unsafeLink.getAttribute('href') ?? '').not.toMatch(/^javascript:/i);
     expect(screen.queryByRole('link', { name: /^Скачать задание/ })).not.toBeInTheDocument();
+  });
+
+  it('сохраняет возможность включать метки для дисциплины и материала', () => {
+    const { unmount } = render(<MemoryRouter><App /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Обновлённый материал Пустая дисциплина/ })).toBeInTheDocument();
+    unmount();
+    render(<MemoryRouter initialEntries={['/subjects/math']}><App /></MemoryRouter>);
+    expect(screen.getByRole('link', { name: /Новый материал Тема с файлами/ })).toBeInTheDocument();
   });
 
   it('разделяет ссылки на базу знаний и домашние задания одной дисциплины', () => {

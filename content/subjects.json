@@ -15,6 +15,11 @@
           "id": "nth-roots",
           "title": "Корень n-й степени",
           "order": 2
+        },
+        {
+          "id": "real-powers",
+          "title": "Степень с действительным показателем",
+          "order": 3
         }
       ],
       "isUpdated": true
