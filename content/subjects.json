@@ -20,6 +20,11 @@
           "id": "real-powers",
           "title": "Степень с действительным показателем",
           "order": 3
+        },
+        {
+          "id": "higher-equations",
+          "title": "Уравнения высших степеней",
+          "order": 4
         }
       ],
       "isUpdated": true

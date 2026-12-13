@@ -175,6 +175,60 @@ content:
           unique: true
       - { name: body, label: Условия задания и дополнительная информация, type: rich-text, required: true }
 
+  - name: assessments
+    label: Рубежные контроли
+    type: collection
+    path: content/assessments
+    format: yaml-frontmatter
+    filename: '{fields.subject}-{fields.slug}.md'
+    subfolders: false
+    view:
+      primary: title
+      fields: [title, subject, published]
+      sort: [order, title]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - { name: isNew, label: Метка new, type: boolean }
+      - { name: isUpdated, label: Метка update, type: boolean }
+      - { name: title, label: Название контроля, type: string, required: true }
+      - name: subject
+        label: Код дисциплины
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+        description: 'Скопируйте код из «Дисциплины и разделы»: например mathematics или professional-it.'
+      - name: section
+        label: Код раздела
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+        description: 'Например algebra для математики. Код должен существовать в выбранной дисциплине.'
+      - name: slug
+        label: Код контроля для ссылки
+        type: string
+        required: true
+        pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+        description: 'Латинские буквы, цифры и дефис. Задание может иметь такой же код, как связанная тема в базе знаний.'
+      - { name: order, label: Порядок, type: number, required: true }
+      - name: updatedAt
+        label: Дата обновления
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+          time: false
+      - { name: published, label: Опубликовать контроль, type: boolean }
+      - { name: attachmentsFirst, label: Показывать файлы в начале, type: boolean }
+      - name: attachments
+        label: Прикреплённые файлы
+        type: file
+        options:
+          multiple: true
+          unique: true
+      - { name: body, label: Условия контроля и дополнительная информация, type: rich-text, required: true }
+
 settings:
   content:
     merge: true

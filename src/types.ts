@@ -47,4 +47,5 @@ export interface CourseContent {
   subjects: Subject[];
   topics: Topic[];
   assignments: Assignment[];
+  assessments: Assignment[];
 }

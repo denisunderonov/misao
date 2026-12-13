@@ -56,16 +56,20 @@ export function validateContent(input) {
   const topics = input.topics.filter((topic) => topic.published !== false).map((topic) => topicSchema.parse(topic));
   if (input.assignments !== undefined && !Array.isArray(input.assignments)) throw new Error('assignments must be an array');
   const assignments = (input.assignments ?? []).filter((assignment) => assignment.published !== false).map((assignment) => topicSchema.parse(assignment));
+  if (input.assessments !== undefined && !Array.isArray(input.assessments)) throw new Error('assessments must be an array');
+  const assessments = (input.assessments ?? []).filter((item) => item.published !== false).map((item) => topicSchema.parse(item));
+  assertUnique(assessments.map((item) => `${item.subject}/${item.slug}`), 'assessment slug');
   assertUnique(topics.map((topic) => `${topic.subject}/${topic.slug}`), 'topic slug');
   assertUnique(assignments.map((assignment) => `${assignment.subject}/${assignment.slug}`), 'assignment slug');
-  for (const topic of [...topics, ...assignments]) {
+  for (const topic of [...topics, ...assignments, ...assessments]) {
     const subject = subjects.find((item) => item.id === topic.subject);
     if (!subject) throw new Error(`Unknown subject: ${topic.subject}`);
     if (!subject.sections.some((section) => section.id === topic.section)) throw new Error(`Unknown section: ${topic.section}`);
   }
   topics.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
   assignments.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
-  return { site, subjects, topics, assignments };
+  assessments.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+  return { site, subjects, topics, assignments, assessments };
 }
 
 export function loadContent(rootDir) {
@@ -93,9 +97,10 @@ export function loadContent(rootDir) {
   }
   const topics = loadCollection('topics');
   const assignments = loadCollection('assignments');
-  const content = validateContent({ site, subjects, topics, assignments });
+  const assessments = loadCollection('assessments');
+  const content = validateContent({ site, subjects, topics, assignments, assessments });
   const uploadsDir = path.resolve(rootDir, 'public/uploads');
-  for (const material of [...content.topics, ...content.assignments]) {
+  for (const material of [...content.topics, ...content.assignments, ...content.assessments]) {
     for (const attachment of material.attachments) {
       const target = path.join(uploadsDir, attachment.slice('/uploads/'.length));
       if (!fs.existsSync(target) || !fs.statSync(target).isFile()) throw new Error(`Attachment not found: ${attachment}`);

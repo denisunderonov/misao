@@ -16,7 +16,7 @@ import "katex/dist/katex.min.css";
 import { assetUrl, content, homeworkPath, topicPath } from "./lib/content";
 import type { Subject, Topic } from "./types";
 
-const { site, subjects, topics, assignments = [] } = content;
+const { site, subjects, topics, assignments = [], assessments = [] } = content;
 type Theme = "dark" | "light";
 
 function initialTheme(): Theme {
@@ -368,7 +368,7 @@ function MaterialList({
   kind,
 }: {
   materials: Topic[];
-  kind: "knowledge" | "homework";
+  kind: "knowledge" | "homework" | "assessment";
 }) {
   if (!materials.length)
     return <p className="section-empty">Материалы скоро появятся</p>;
@@ -378,11 +378,11 @@ function MaterialList({
       {materials.map((material) => (
         <Link
           key={material.slug}
-          className={`material-card ${kind === "knowledge" ? "knowledge-card" : "assignment-card"}`}
+          className={`material-card ${kind === "knowledge" ? "knowledge-card" : kind === "assessment" ? "assessment-card" : "assignment-card"}`}
           to={
             kind === "knowledge"
               ? topicPath(material.subject, material.slug)
-              : homeworkPath(material.subject, material.slug)
+              : kind === "homework" ? homeworkPath(material.subject, material.slug) : `/subjects/${encodeURIComponent(material.subject)}/assessments/${encodeURIComponent(material.slug)}`
           }
         >
           {material.isUpdated ? <UpdateBadge /> : material.isNew && <NewBadge />}
@@ -390,6 +390,7 @@ function MaterialList({
           <span className="row-arrow" aria-hidden="true">
             ↗
           </span>
+          {kind === "assessment" && <img className="assessment-skull" src={assetUrl("/images/skull-and-crossbones.svg")} alt="" aria-hidden="true" />}
         </Link>
       ))}
     </div>
@@ -429,6 +430,12 @@ function SubjectPage() {
             kind="homework"
           />
         </section>
+        {sortedMaterials(subject, assessments).length > 0 && (
+          <section className="course-section" aria-labelledby="assessments-heading">
+            <h2 className="section-title" id="assessments-heading">Рубежные контроли</h2>
+            <MaterialList materials={sortedMaterials(subject, assessments)} kind="assessment" />
+          </section>
+        )}
       </div>
     </div>
   );
@@ -542,10 +549,10 @@ function TopicPage() {
   );
 }
 
-function HomeworkPage() {
+function HomeworkPage({ assessment = false }: { assessment?: boolean }) {
   const { subjectId, slug } = useParams();
   const subject = subjects.find((item) => item.id === subjectId);
-  const assignment = assignments.find(
+  const assignment = (assessment ? assessments : assignments).find(
     (item) => item.subject === subjectId && item.slug === slug,
   );
   if (!subject || !assignment) return <NotFoundPage />;
@@ -587,7 +594,7 @@ function RouteEffects() {
   useEffect(() => {
     const pieces = pathname.split("/");
     const subject = subjects.find((item) => item.id === pieces[2]);
-    const collection = pieces[3] === "homework" ? assignments : topics;
+    const collection = pieces[3] === "homework" ? assignments : pieces[3] === "assessments" ? assessments : topics;
     const material = collection.find(
       (item) => item.subject === pieces[2] && item.slug === pieces[4],
     );
@@ -629,6 +636,7 @@ export function App() {
             path="/subjects/:subjectId/homework/:slug"
             element={<HomeworkPage />}
           />
+          <Route path="/subjects/:subjectId/assessments/:slug" element={<HomeworkPage assessment />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

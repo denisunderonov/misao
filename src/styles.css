@@ -250,3 +250,9 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 
 .attachments { margin-top: 40px; }
 .attachments a { overflow-wrap: anywhere; }
+
+/* Карточка рубежного контроля */
+.assessment-card, .assessment-card:hover { background: #a83045; color: #fff; }
+.assessment-card:hover { background: #8f253a; }
+.assessment-skull { position: absolute; width: 112px; height: 112px; left: -10px; bottom: -14px; transform: rotate(-9deg); pointer-events: none; }
+@media (max-width: 480px) { .assessment-skull { width: 92px; height: 92px; left: -4px; bottom: -10px; } }
