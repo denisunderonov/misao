@@ -57,7 +57,6 @@ test('главная показывает актуальные дисципли�
   await expect(footer.getByRole('link', { name: 'Написать на почту', exact: true })).toHaveAttribute('href', 'mailto:denisunderonov2@gmail.com');
   await expect(footer.getByRole('link', { name: 'Открыть Telegram', exact: true })).toHaveAttribute('href', 'https://t.me/denisunderonov');
   await expect(footer.getByRole('link', { name: 'Github', exact: true })).toHaveAttribute('href', course.site.githubUrl);
-  await expect(footer).toContainText('Дизайн и разработка сайта:');
   await expect(footer).toContainText('© 2026');
 
   // Exercise wrapping with four cards even when the author's actual catalog is smaller.

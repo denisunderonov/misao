@@ -226,8 +226,8 @@ button, input { font: inherit; }
 .prose .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 8px 2px; }
 .prose .katex { font-size: 1.1em; }
 
-/* A flag-controlled label, positioned above the card without covering its title. */
-.new-badge { position: absolute; top: -32px; right: 24px; display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--background); border-radius: 50%; background: #ffe1a6; color: #34234e; font: 700 18px/1 'NextArt', sans-serif; letter-spacing: .03em; box-shadow: 0 3px 8px #0002; }
+/* Метки располагаются внутри карточки над заголовком. */
+.new-badge { position: absolute; top: -8px; right: -6px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; background: transparent; color: #ffe1a6; font: 700 25px/1 'NextArt', sans-serif; letter-spacing: .02em; text-transform: uppercase; transform: rotate(12deg); text-shadow: -2px -2px 0 #24173a, 2px -2px 0 #24173a, -2px 2px 0 #24173a, 2px 2px 0 #24173a; z-index: 1; }
 .prose .submission-notice { padding: 18px 22px; border-left: 4px solid #e4a8ff; border-radius: 0 12px 12px 0; color: #ecd0ff; background: #211439; }
 .prose .submission-notice strong { font-weight: 700; font-synthesis: weight; }
 html[data-theme='light'] .prose .submission-notice { color: #622a7d; background: #f0e3f8; border-color: #8645a6; }
@@ -246,7 +246,7 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 .lesson-video p { margin: 12px 0 0; font-size: 18px; }
 .lesson-video a { text-decoration: underline; text-underline-offset: 4px; }
 
-.update-badge { background: #c2223a; color: #fff; font-size: 13px; letter-spacing: 0; }
+.update-badge { color: #ffd0d6; }
 
 .attachments { margin-top: 40px; }
 .attachments a { overflow-wrap: anywhere; }

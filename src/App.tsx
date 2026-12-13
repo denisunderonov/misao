@@ -7,7 +7,7 @@ import {
   useLocation,
   useParams,
 } from "react-router-dom";
-import { Mail } from "lucide-react";
+import { Github, Mail } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -292,18 +292,15 @@ function SiteFooter() {
             <Mail size={27} strokeWidth={1.8} aria-hidden="true" />
           </a>
           <a href="https://t.me/denisunderonov" aria-label="Открыть Telegram" title="Открыть Telegram">
-            <svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="11" fill="currentColor" />
-              <path d="M18.1 7.3 5.8 12.1c-.7.3-.7.7-.1.9l3.2 1 1.2 3.6c.1.4.1.5.5.5.3 0 .4-.1.6-.3l1.5-1.5 3.1 2.3c.6.3 1 .2 1.1-.5l2.1-9.8c.2-.8-.3-1.2-.9-1Zm-2.1 2-5.1 4.6-.2 2.2-1-3.1 5.9-3.7c.3-.2.5-.1.4 0Z" fill="var(--background)" />
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21.5 3.5 2.8 10.7c-.7.3-.7 1.2.1 1.4l5.4 1.7 2.1 5.7c.2.6.9.7 1.3.3l2.6-2.5 3.8 2.8c.6.4 1.4.1 1.5-.6l2.8-14.6c.2-1-.3-1.6-.9-1.4Z" />
+              <path d="m8.3 13.8 9-6.1-6.2 7.5-.6 4.1" />
             </svg>
           </a>
-        </div>
-        <p>
-          Дизайн и разработка сайта:{" "}
-          <a className="footer-link" href={site.githubUrl}>
-            Github
+          <a href={site.githubUrl} aria-label="Github" title="Открыть GitHub">
+            <Github size={27} strokeWidth={1.8} aria-hidden="true" />
           </a>
-        </p>
+        </div>
         <p className="copyright">© 2026</p>
       </div>
     </footer>

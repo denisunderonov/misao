@@ -144,8 +144,9 @@ describe('Чтение материалов и состояния интерфе
     expect(email.querySelector('svg')).toBeInTheDocument();
     expect(telegram.querySelector('svg')).toBeInTheDocument();
     expect(footer.queryByText('Email:')).not.toBeInTheDocument();
-    expect(footer.getByRole('link', { name: 'Github', exact: true })).toHaveAttribute('href', 'https://github.com/example');
-    expect(footer.getByText(/Дизайн и разработка сайта:/)).toBeInTheDocument();
+    const github = footer.getByRole('link', { name: 'Github', exact: true });
+    expect(github).toHaveAttribute('href', 'https://github.com/example');
+    expect(github.querySelector('svg')).toBeInTheDocument();
     expect(footer.getByText('© 2026', { exact: true })).toBeInTheDocument();
   });
 
