@@ -6,6 +6,9 @@ title: 'Функции, графики и последовательности'
 order: 7
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Функция — правило с одним результатом

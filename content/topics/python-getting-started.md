@@ -6,6 +6,9 @@ title: 'Начало работы с Python'
 order: 0
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Чтобы писать и запускать программы, нужны три компонента: **Python** выполняет код, **Visual Studio Code** — редактор, а расширение **Python** добавляет в редактор поддержку языка.

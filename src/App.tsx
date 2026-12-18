@@ -115,6 +115,7 @@ function SiteHeader() {
 
   useEffect(() => {
     let wasMobile = window.innerWidth <= 760;
+    let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 
     function trackFocus(event: FocusEvent) {
       const target = event.target;
@@ -143,6 +144,9 @@ function SiteHeader() {
     }
 
     function handleResize() {
+      document.documentElement.classList.add("resizing-navigation");
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => document.documentElement.classList.remove("resizing-navigation"), 250);
       const mobile = window.innerWidth <= 760;
       const previous = lastFocusedControl.current;
       const active = document.activeElement;
@@ -171,6 +175,8 @@ function SiteHeader() {
       document.removeEventListener("focusin", trackFocus);
       document.removeEventListener("pointerdown", trackPointer);
       window.removeEventListener("resize", handleResize);
+      clearTimeout(resizeTimer);
+      document.documentElement.classList.remove("resizing-navigation");
     };
   }, []);
 
@@ -265,17 +271,14 @@ function SiteHeader() {
           id="primary-navigation"
           className={`header-nav${menuOpen ? " is-open" : ""}`}
           aria-label="Основная навигация"
-          hidden={isMobile && !menuOpen}
+          aria-hidden={isMobile && !menuOpen ? true : undefined}
+          inert={isMobile && !menuOpen ? true : undefined}
           ref={menuRef}
         >
-          <NavLink
-            to="/"
-            end
-            className="header-nav-link"
-            onClick={() => closeMenu(true)}
-          >
-            Дисциплины
-          </NavLink>
+          <div className="header-links">
+            <NavLink to="/" end className="header-nav-link" onClick={() => closeMenu(true)}>Дисциплины</NavLink>
+            <NavLink to="/knowledge" className="header-nav-link" onClick={() => closeMenu(true)}>База знаний</NavLink>
+          </div>
           <ThemeToggle />
         </nav>
       </div>
@@ -315,6 +318,19 @@ function UpdateBadge() {
   return <span className="new-badge update-badge" aria-label="Обновлённый материал"><span aria-hidden="true">update</span></span>;
 }
 
+// Keep the order of materials while choosing complete rows of two or three.
+function mosaicWidths(items: { title: string }[]): number[] {
+  const widths: number[] = [];
+  for (let i = 0; i < items.length;) {
+    const remaining = items.length - i;
+    const threeFit = remaining >= 3 && remaining !== 4 && items.slice(i, i + 3).every((item) => item.title.length <= 27 && item.title.split(/\s+/).every((word) => word.length <= 18));
+    const rowSize = threeFit ? 3 : Math.min(2, remaining);
+    for (let j = 0; j < rowSize; j++) widths.push(rowSize === 3 ? 2 : 3);
+    i += rowSize;
+  }
+  return widths;
+}
+
 function HomePage() {
   return (
     <div className="container library-page">
@@ -322,11 +338,11 @@ function HomePage() {
         Дисциплины
       </h1>
       <div className="course-list">
-        {subjects.map((subject) => (
+        {subjects.map((subject, index) => (
           <Link
             key={subject.id}
             to={`/subjects/${encodeURIComponent(subject.id)}`}
-            className={`course-card accent-${subject.color}`}
+            className={`course-card accent-${subject.color} mosaic-span-${mosaicWidths(subjects)[index]}`}
           >
             {subject.isUpdated ? <UpdateBadge /> : subject.isNew && <NewBadge />}
             <h2>{subject.title}</h2>
@@ -372,10 +388,10 @@ function MaterialList({
 
   return (
     <div className="material-list">
-      {materials.map((material) => (
+      {materials.map((material, index) => (
         <Link
           key={material.slug}
-          className={`material-card ${kind === "knowledge" ? "knowledge-card" : kind === "assessment" ? "assessment-card" : "assignment-card"}`}
+          className={`material-card ${kind === "knowledge" ? "knowledge-card" : kind === "assessment" ? "assessment-card" : "assignment-card"} mosaic-span-${mosaicWidths(materials)[index]}`}
           to={
             kind === "knowledge"
               ? topicPath(material.subject, material.slug)
@@ -384,6 +400,7 @@ function MaterialList({
         >
           {material.isUpdated ? <UpdateBadge /> : material.isNew && <NewBadge />}
           <h3>{material.title}</h3>
+          {material.createdAt && <time className="card-credit" dateTime={material.createdAt}>{material.createdAt.split("-").reverse().join(".")}</time>}
           <span className="row-arrow" aria-hidden="true">
             ↗
           </span>
@@ -394,10 +411,49 @@ function MaterialList({
   );
 }
 
+function KnowledgePage() {
+  const [query, setQuery] = useState("");
+  const [subjectId, setSubjectId] = useState("");
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!filterOpen) return;
+    function outside(event: PointerEvent) { if (event.target instanceof Node && !filterRef.current?.contains(event.target)) setFilterOpen(false); }
+    function escape(event: KeyboardEvent) { if (event.key === "Escape") { setFilterOpen(false); filterRef.current?.querySelector<HTMLButtonElement>(".discipline-trigger")?.focus(); } }
+    document.addEventListener("pointerdown", outside); document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [filterOpen]);
+  const search = query.trim().toLocaleLowerCase("ru");
+  const groups = subjects
+    .filter((subject) => !subjectId || subject.id === subjectId)
+    .map((subject) => ({ subject, items: sortedMaterials(subject, topics).filter((topic) => topic.title.toLocaleLowerCase("ru").includes(search)) }))
+    .filter(({ items }) => items.length > 0);
+  return <div className="container library-page knowledge-page">
+    <h1 className="page-title">База знаний</h1>
+    <div className="knowledge-filters" role="search">
+      <label>Поиск по названию<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Название темы" /></label>
+      <div className="discipline-filter" ref={filterRef}>
+        <span id="discipline-filter-label">Дисциплина</span>
+        <button type="button" className="discipline-trigger" aria-labelledby="discipline-filter-label discipline-filter-value" aria-expanded={filterOpen} aria-controls="discipline-options" onClick={() => setFilterOpen(!filterOpen)}>
+          <span id="discipline-filter-value">{subjects.find((subject) => subject.id === subjectId)?.title ?? "Выберите дисциплину"}</span><span className="discipline-chevron" aria-hidden="true">⌄</span>
+        </button>
+        {filterOpen && <div className="discipline-options" id="discipline-options" aria-label="Выбор дисциплины">
+          {[{ id: "", title: "Все дисциплины" }, ...subjects].map((subject) => <button type="button" key={subject.id} className={subjectId === subject.id && subjectId ? "is-selected" : ""} onClick={() => { setSubjectId(subject.id); setFilterOpen(false); filterRef.current?.querySelector<HTMLButtonElement>(".discipline-trigger")?.focus(); }}>{subject.title}</button>)}
+        </div>}
+      </div>
+    </div>
+    <div className="course-sections" aria-live="polite">{!search && !subjectId ? <div className="knowledge-empty"><p>Введите название темы или выберите дисциплину</p><img src={assetUrl("/images/owl-search.png")} alt="" /></div> : groups.length ? groups.map(({ subject, items }) => <section className="course-section" key={subject.id}><h2 className="section-title">{subject.title}</h2><MaterialList materials={items} kind="knowledge" /></section>) : <div className="knowledge-empty"><p>Тема не найдена</p><img src={assetUrl("/images/owl-not-found.png")} alt="" /></div>}</div>
+  </div>;
+}
+
 function SubjectPage() {
   const { subjectId } = useParams();
   const subject = subjects.find((item) => item.id === subjectId);
   if (!subject) return <NotFoundPage />;
+
+  if (subject.id === "algorithms" && ![...topics, ...assignments, ...assessments].some((item) => item.subject === subject.id)) {
+    return <div className="container library-page"><Link to="/" className="back-link">← Все дисциплины</Link><h1 className="page-title subject-title">{subject.title}</h1><div className="knowledge-empty"><p>Материалы находятся в разработке</p><img src={assetUrl("/images/owl-in-development.png")} alt="" /></div></div>;
+  }
 
   return (
     <div className="container library-page">
@@ -439,7 +495,7 @@ function SubjectPage() {
 }
 
 function MarkdownBody({ body }: { body: string }) {
-  const hint = /^### (Подсказка [0-9]+)\s*$/m.exec(body);
+  const hint = /^### (Подсказка [0-9]+|Показать ответ)\s*$/m.exec(body);
   if (hint && hint.index !== undefined) {
     const start = hint.index + hint[0].length;
     const tail = body.slice(start);
@@ -514,6 +570,19 @@ function Attachments({ files }: { files?: string[] }) {
   );
 }
 
+function MaterialCredit({ material }: { material: Topic }) {
+  if (!material.createdAt && !material.authorGithub) return null;
+  const date = material.createdAt?.split("-").reverse().join(".");
+  const profile = material.authorGithub ? `https://github.com/${material.authorGithub}` : undefined;
+  return <div className="material-credit">
+    {profile && <a className="material-avatar-link" href={profile} target="_blank" rel="noreferrer" aria-label={`Профиль GitHub: ${material.authorName || material.authorGithub}`}><img className="material-avatar" src={`${profile}.png?size=96`} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /></a>}
+    <div className="material-credit-info">
+      {profile && <a className="material-credit-author" href={profile} target="_blank" rel="noreferrer">{material.authorName || material.authorGithub}</a>}
+      {date && <p>Добавлено: <time dateTime={material.createdAt}>{date}</time></p>}
+    </div>
+  </div>;
+}
+
 function TopicPage() {
   const { subjectId, slug } = useParams();
   const subject = subjects.find((item) => item.id === subjectId);
@@ -541,6 +610,7 @@ function TopicPage() {
         {topic.attachmentsFirst && <Attachments files={topic.attachments} />}
         <MarkdownBody body={topic.body} />
         {!topic.attachmentsFirst && <Attachments files={topic.attachments} />}
+        <MaterialCredit material={topic} />
       </article>
     </div>
   );
@@ -567,6 +637,7 @@ function HomeworkPage({ assessment = false }: { assessment?: boolean }) {
         {assignment.attachmentsFirst && <Attachments files={assignment.attachments} />}
         <MarkdownBody body={assignment.body} />
         {!assignment.attachmentsFirst && <Attachments files={assignment.attachments} />}
+        <MaterialCredit material={assignment} />
       </article>
     </div>
   );
@@ -589,13 +660,7 @@ function RouteEffects() {
   const initial = useRef(true);
 
   useEffect(() => {
-    const pieces = pathname.split("/");
-    const subject = subjects.find((item) => item.id === pieces[2]);
-    const collection = pieces[3] === "homework" ? assignments : pieces[3] === "assessments" ? assessments : topics;
-    const material = collection.find(
-      (item) => item.subject === pieces[2] && item.slug === pieces[4],
-    );
-    document.title = `${material?.title ?? subject?.title ?? (pathname === "/" ? "Учебные материалы" : "Страница не найдена")} — ${site.shortTitle}`;
+    document.title = "МИСАО. Учебные материалы";
     if (!initial.current) {
       window.scrollTo({ top: 0 });
       document.getElementById("main-content")?.focus({ preventScroll: true });
@@ -624,6 +689,7 @@ export function App() {
       <main id="main-content" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/knowledge" element={<KnowledgePage />} />
           <Route path="/subjects/:subjectId" element={<SubjectPage />} />
           <Route
             path="/subjects/:subjectId/topics/:slug"

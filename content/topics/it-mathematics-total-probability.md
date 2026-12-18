@@ -6,10 +6,12 @@ title: 'Формула полной вероятности'
 order: 4
 updatedAt: '2026-12-11'
 published: true
-isNew: true
 attachmentsFirst: true
 attachments:
   - /uploads/formula-polnoy-veroyatnosti.pdf
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 **Формула полной вероятности** помогает найти вероятность события, которое может произойти при разных условиях. Например, товар может поступить с одного из нескольких заводов, а вероятность брака на каждом заводе своя.

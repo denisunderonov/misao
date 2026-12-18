@@ -34,6 +34,9 @@ export interface Topic {
   isUpdated?: boolean;
   order: number;
   updatedAt: string;
+  createdAt?: string;
+  authorName?: string;
+  authorGithub?: string;
   published?: boolean;
   body: string;
   attachments?: string[];

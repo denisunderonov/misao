@@ -6,7 +6,9 @@ title: 'Множества: set'
 order: 8
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Множество `set` хранит **уникальные** значения. Оно удобно, когда нужно убрать повторы или проверить наличие элемента. На порядок вывода множества рассчитывать не стоит.

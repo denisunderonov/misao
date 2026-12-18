@@ -6,6 +6,9 @@ title: 'Неравенства и числовые промежутки'
 order: 6
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Неравенство задаёт множество чисел

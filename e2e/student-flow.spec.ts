@@ -8,7 +8,7 @@ const course = loadContent(fileURLToPath(new URL('..', import.meta.url)));
 const topic = course.topics[0];
 const assignment = course.assignments[0];
 const subject = course.subjects[0];
-const accessibleCardName = (item: { title: string; isNew?: boolean; isUpdated?: boolean }) => `${item.isUpdated ? 'Обновлённый материал ' : item.isNew ? 'Новый материал ' : ''}${item.title}`;
+const accessibleCardName = (item: { title: string; isNew?: boolean; isUpdated?: boolean; createdAt?: string }) => `${item.isUpdated ? 'Обновлённый материал ' : item.isNew ? 'Новый материал ' : ''}${item.title}${item.createdAt ? ` ${item.createdAt.split('-').reverse().join('.')}` : ''}`;
 const subjectRoute = (id: string) => `#/subjects/${encodeURIComponent(id)}`;
 const topicRoute = (item: { subject: string; slug: string }) => `${subjectRoute(item.subject)}/topics/${encodeURIComponent(item.slug)}`;
 const homeworkRoute = (item: { subject: string; slug: string }) => `${subjectRoute(item.subject)}/homework/${encodeURIComponent(item.slug)}`;
@@ -80,19 +80,23 @@ test('главная показывает актуальные дисципли�
       return { x, y, width, height };
     }));
     expect(cards).toHaveLength(4);
-    if (page.viewportSize()!.width > 760) {
-      expect(Math.abs(cards[0].y - cards[1].y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(cards[2].y - cards[3].y)).toBeLessThanOrEqual(1);
-      expect(cards[1].x).toBeGreaterThanOrEqual(cards[0].x + cards[0].width - 1);
-      expect(cards[2].y).toBeGreaterThanOrEqual(cards[0].y + cards[0].height - 1);
-      expect(Math.abs(cards[2].x - cards[0].x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(cards[3].x - cards[1].x)).toBeLessThanOrEqual(1);
-    } else {
-      for (let index = 1; index < cards.length; index += 1) {
-        expect(Math.abs(cards[index].x - cards[0].x)).toBeLessThanOrEqual(1);
-        expect(cards[index].y).toBeGreaterThanOrEqual(cards[index - 1].y + cards[index - 1].height - 1);
+    for (let index = 1; index < cards.length; index += 1) {
+      const previous = cards[index - 1];
+      const current = cards[index];
+      if (Math.abs(current.y - previous.y) <= 1) {
+        expect(current.x).toBeGreaterThanOrEqual(previous.x + previous.width - 1);
+      } else {
+        expect(current.y).toBeGreaterThanOrEqual(previous.y + previous.height - 1);
+        expect(Math.abs(current.x - cards[0].x)).toBeLessThanOrEqual(1);
+      }
+      if (page.viewportSize()!.width <= 760) {
+        expect(Math.abs(current.x - cards[0].x)).toBeLessThanOrEqual(1);
+        expect(current.y).toBeGreaterThanOrEqual(previous.y + previous.height - 1);
       }
     }
+    const rows = new Map<number, number>();
+    for (const card of cards) rows.set(Math.round(card.y), (rows.get(Math.round(card.y)) ?? 0) + 1);
+    expect(Math.max(...rows.values())).toBeLessThanOrEqual(page.viewportSize()!.width <= 760 ? 1 : 3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   } finally {
     await catalog.evaluate((list, nodes) => list.replaceChildren(...nodes), originalNodes);
@@ -142,12 +146,20 @@ test('сетки материалов переносят длинные назв
         separated: title.bottom <= arrow.top + 1 };
     }));
     expect(cards.every((card) => card.inside && card.separated)).toBe(true);
-    const columns = page.viewportSize()!.width > 760 ? 2 : 1;
-    for (let index = columns; index < cards.length; index += 1) {
-      expect(Math.abs(cards[index].x - cards[index - columns].x)).toBeLessThanOrEqual(1);
-      expect(cards[index].y).toBeGreaterThanOrEqual(cards[index - columns].y + cards[index - columns].height - 1);
+    for (let index = 1; index < cards.length; index += 1) {
+      const previous = cards[index - 1];
+      const current = cards[index];
+      if (Math.abs(current.y - previous.y) <= 1) {
+        expect(current.x).toBeGreaterThanOrEqual(previous.x + previous.width - 1);
+      } else {
+        expect(current.y).toBeGreaterThanOrEqual(previous.y + previous.height - 1);
+        expect(Math.abs(current.x - cards[0].x)).toBeLessThanOrEqual(1);
+      }
+      if (page.viewportSize()!.width <= 760) expect(Math.abs(current.x - cards[0].x)).toBeLessThanOrEqual(1);
     }
-    if (columns === 2) expect(Math.abs(cards[0].y - cards[1].y)).toBeLessThanOrEqual(1);
+    const rows = new Map<number, number>();
+    for (const card of cards) rows.set(Math.round(card.y), (rows.get(Math.round(card.y)) ?? 0) + 1);
+    expect(Math.max(...rows.values())).toBeLessThanOrEqual(page.viewportSize()!.width <= 760 ? 1 : 3);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
 });
@@ -187,8 +199,13 @@ test('дисциплина без материалов показывает дв
   test.skip(!emptySubject, 'Все дисциплины заполнены: оба пустых раздела проверены компонентным тестом.');
   await page.goto(`./${subjectRoute(emptySubject.id)}`);
   await expect(page.getByRole('heading', { name: emptySubject.title, exact: true, level: 1 })).toBeVisible();
-  for (const name of ['База знаний', 'Домашние задания']) {
-    await expect(page.getByRole('region', { name }).getByText('Материалы скоро появятся', { exact: true })).toBeVisible();
+  if (emptySubject.id === 'algorithms') {
+    await expect(page.getByText('Материалы находятся в разработке', { exact: true })).toBeVisible();
+    await expect(page.locator('img[src*="owl-in-development.png"]')).toBeVisible();
+  } else {
+    for (const name of ['База знаний', 'Домашние задания']) {
+      await expect(page.getByRole('region', { name }).getByText('Материалы скоро появятся', { exact: true })).toBeVisible();
+    }
   }
   await expect(page.locator('a[download]')).toHaveCount(0);
 });
@@ -376,7 +393,9 @@ test('header показывает сову, центрирует desktop-нав�
     await expect(navLink).toBeVisible();
     const linkBox = await navLink.boundingBox();
     expect(linkBox).not.toBeNull();
-    expect(Math.abs(linkBox!.x + linkBox!.width / 2 - page.viewportSize()!.width / 2)).toBeLessThanOrEqual(2);
+    const linksBox = await navigation.locator('.header-links').boundingBox();
+    expect(linksBox).not.toBeNull();
+    expect(Math.abs(linksBox!.x + linksBox!.width / 2 - page.viewportSize()!.width / 2)).toBeLessThanOrEqual(2);
     const toggleBox = await header.getByRole('button', { name: /^Включить/ }).boundingBox();
     expect(toggleBox!.x).toBeGreaterThan(linkBox!.x + linkBox!.width);
   } else {

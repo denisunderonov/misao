@@ -6,6 +6,9 @@ title: 'Повторение 7–9 класса. Часть 2'
 order: 2
 updatedAt: '2026-11-25'
 published: true
+createdAt: 2026-11-25
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## 1. Рациональные уравнения

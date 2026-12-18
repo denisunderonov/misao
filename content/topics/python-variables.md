@@ -6,6 +6,9 @@ title: 'Переменные'
 order: 3
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Переменная — имя, связанное со значением. С его помощью можно использовать результат позже и присвоить имени новое значение.

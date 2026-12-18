@@ -6,6 +6,9 @@ title: 'Домашнее задание №1. Вероятность'
 order: 1
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Решите задачи самостоятельно. Отправлять преподавателю не нужно. После решения раскройте ответы внизу страницы и проверьте себя.

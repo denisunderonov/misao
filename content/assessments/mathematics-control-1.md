@@ -6,7 +6,9 @@ title: 'Рубежный контроль №1'
 order: 1
 updatedAt: '2026-12-14'
 published: true
-isNew: true
+createdAt: 2026-12-14
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 **Темы:** понятие функции, корень $n$-й степени, степень с действительным показателем.

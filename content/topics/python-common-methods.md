@@ -6,7 +6,9 @@ title: 'Частые методы коллекций и строк'
 order: 11
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Метод — это действие, которое вызывают через точку у значения: `значение.метод()`. Ниже — самые полезные методы для начала работы.

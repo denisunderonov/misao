@@ -18,7 +18,7 @@ vi.mock('../src/lib/content', () => ({
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Уравнения', summary: 'Проверяем Markdown', order: 1,
       updatedAt: '2026-11-18', published: true,
       body: '## Пример\n\n**Важное правило**\n\n| x | 2x |\n| - | - |\n| 3 | 6 |\n\n<script>window.__unsafe = true</script>\n\n[Опасная ссылка](javascript:alert(1))\n\n$\\frac{1}{2}$\n\n$$\nx^2+2x+1\n$$',
-    }, { subject: 'math', section: 'algebra', slug: 'topic-files', title: 'Тема с файлами', isNew: true, order: 2, updatedAt: '2026-12-03', body: 'Материал', attachmentsFirst: true, attachments: ['/uploads/пример.pdf', '/uploads/code.py'] }],
+    }, { subject: 'math', section: 'algebra', slug: 'topic-files', title: 'Тема с файлами', isNew: true, order: 2, updatedAt: '2026-12-03', body: 'Материал\n\n## Проверьте себя\n\nСколько будет два плюс два?\n\n### Показать ответ\n\nЧетыре.', attachmentsFirst: true, attachments: ['/uploads/пример.pdf', '/uploads/code.py'] }],
     assignments: [{
       subject: 'math', section: 'algebra', slug: 'equations', title: 'Практика уравнений', summary: 'Задание на дом', order: 1,
       updatedAt: '2026-11-18', published: true,
@@ -49,6 +49,18 @@ describe('Чтение материалов и состояния интерфе
     await user.click(screen.getByRole('link', { name: /Все дисциплины/ }));
     expect(screen.getByRole('heading', { name: /^Дисциплины/ })).toBeInTheDocument();
     expect(document.title).toContain('Учебные материалы');
+  });
+
+  it('раскрывает ответ на вопрос для самопроверки', async () => {
+    const user = userEvent.setup();
+    render(<MemoryRouter initialEntries={['/subjects/math/topics/topic-files']}><App /></MemoryRouter>);
+    expect(screen.getByText('Сколько будет два плюс два?')).toBeInTheDocument();
+    const summary = screen.getByText('Показать ответ');
+    const details = summary.closest('details');
+    expect(details).not.toHaveAttribute('open');
+    await user.click(summary);
+    expect(details).toHaveAttribute('open');
+    expect(within(details!).getByText('Четыре.')).toBeVisible();
   });
 
   it('показывает пустую дисциплину без чужих тем и PDF', () => {
@@ -176,21 +188,21 @@ describe('Логотип и мобильная навигация', () => {
     const opener = screen.getByRole('button', { name: 'Открыть меню' });
     expect(opener).toHaveAttribute('aria-expanded', 'false');
     expect(opener).toHaveAttribute('aria-controls', navigation.id);
-    expect(navigation).toHaveAttribute('hidden');
+    expect(navigation).toHaveAttribute('inert');
     expect(screen.queryByRole('button', { name: /^Включить/ })).not.toBeInTheDocument();
     await user.click(opener);
-    expect(navigation).not.toHaveAttribute('hidden');
+    expect(navigation).not.toHaveAttribute('inert');
     expect(screen.getByRole('button', { name: 'Закрыть меню' })).toHaveAttribute('aria-expanded', 'true');
     expect(within(navigation).getByRole('link', { name: 'Дисциплины' })).toHaveFocus();
     await user.keyboard('{Escape}');
-    expect(navigation).toHaveAttribute('hidden');
+    expect(navigation).toHaveAttribute('inert');
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Открыть меню' }));
     await user.click(screen.getByRole('heading', { name: 'Дисциплины' }));
-    expect(navigation).toHaveAttribute('hidden');
+    expect(navigation).toHaveAttribute('inert');
     await user.click(screen.getByRole('button', { name: 'Открыть меню' }));
     await user.click(within(navigation).getByRole('link', { name: 'Дисциплины' }));
-    expect(navigation).toHaveAttribute('hidden');
+    expect(navigation).toHaveAttribute('inert');
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveFocus();
   });
 
@@ -201,12 +213,12 @@ describe('Логотип и мобильная навигация', () => {
     await user.click(screen.getByRole('button', { name: 'Открыть меню' }));
     await user.click(within(screen.getByRole('navigation', { name: 'Основная навигация' })).getByRole('link', { name: 'Дисциплины' }));
     expect(screen.getByRole('heading', { name: 'Дисциплины' })).toBeInTheDocument();
-    expect(document.getElementById('primary-navigation')).toHaveAttribute('hidden');
+    expect(document.getElementById('primary-navigation')).toHaveAttribute('inert');
     await user.click(screen.getByRole('link', { name: /^Математика/ }));
     await user.click(screen.getByRole('button', { name: 'Открыть меню' }));
     await user.click(screen.getByRole('link', { name: 'Тест — главная' }));
     expect(screen.getByRole('heading', { name: 'Дисциплины' })).toBeInTheDocument();
-    expect(document.getElementById('primary-navigation')).toHaveAttribute('hidden');
+    expect(document.getElementById('primary-navigation')).toHaveAttribute('inert');
   });
 
   it('при переходе на desktop переносит фокус со скрываемого burger и сбрасывает меню', async () => {
@@ -218,12 +230,12 @@ describe('Логотип и мобильная навигация', () => {
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveFocus();
     act(() => { vi.stubGlobal('innerWidth', 1024); window.dispatchEvent(new Event('resize')); });
     const navigation = screen.getByRole('navigation', { name: 'Основная навигация' });
-    expect(navigation).not.toHaveAttribute('hidden');
+    expect(navigation).not.toHaveAttribute('inert');
     expect(within(navigation).getByRole('link', { name: 'Дисциплины' })).toHaveFocus();
     // CSS can hide and blur the desktop link before the browser dispatches resize.
     (document.activeElement as HTMLElement).blur();
     act(() => { vi.stubGlobal('innerWidth', 375); window.dispatchEvent(new Event('resize')); });
-    expect(navigation).toHaveAttribute('hidden');
+    expect(navigation).toHaveAttribute('inert');
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveAttribute('aria-expanded', 'false');
     expect(screen.getByRole('button', { name: 'Открыть меню' })).toHaveFocus();
   });

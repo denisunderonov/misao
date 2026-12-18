@@ -6,7 +6,9 @@ title: 'Домашнее задание №3. Создание базы данн
 order: 3
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Создайте в PostgreSQL базу данных по своей ранее разработанной модели. Можно упростить проект и оставить **четыре сущности**. Обязательно предусмотрите хотя бы одну связь **многие ко многим**, реализованную через промежуточную таблицу.
@@ -31,4 +33,4 @@ isNew: true
 
 ## Как сдать
 
-Отправьте полученный файл `.backup` на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите **свою фамилию**. Пароль от PostgreSQL отправлять не нужно.
+Отправьте полученный файл `.backup` на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите **свою фамилию и номер домашнего задания или его название**. Пароль от PostgreSQL отправлять не нужно.

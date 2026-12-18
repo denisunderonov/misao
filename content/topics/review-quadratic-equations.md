@@ -6,6 +6,9 @@ title: 'Квадратные уравнения'
 order: 5
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Как узнать квадратное уравнение

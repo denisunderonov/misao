@@ -6,6 +6,9 @@ title: 'Линейные уравнения и системы'
 order: 4
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Равенство должно сохраняться

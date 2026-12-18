@@ -1,0 +1,32 @@
+name: Предложить учебный материал
+description: Предложение для рассмотрения преподавателем
+body:
+  - type: markdown
+    attributes:
+      value: Предложение не публикуется автоматически. Владелец репозитория рассмотрит его и самостоятельно добавит одобренный материал.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Тип материала
+      options: [База знаний, Домашнее задание, Рубежный контроль]
+    validations:
+      required: true
+  - type: input
+    id: subject
+    attributes:
+      label: Дисциплина
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Название
+    validations:
+      required: true
+  - type: textarea
+    id: body
+    attributes:
+      label: Содержание материала
+      description: Текст в Markdown, примеры и ссылки на открытые источники.
+    validations:
+      required: true

@@ -6,6 +6,9 @@ title: 'Правило сложения и умножения событий'
 order: 2
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Правило сложения: событие A или B

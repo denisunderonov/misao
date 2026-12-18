@@ -6,7 +6,9 @@ title: 'Физическая модель БД'
 order: 5
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 **Физическая модель БД** показывает, как структура базы реализуется в конкретной СУБД: какие таблицы, столбцы, типы данных, ключи и ограничения будут созданы. Ниже построим небольшую базу интернет-магазина в PostgreSQL через pgAdmin.

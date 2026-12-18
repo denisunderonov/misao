@@ -6,7 +6,9 @@ title: 'Степень с действительным показателем'
 order: 1
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 В степени $a^x$ число $a$ называют **основанием**, а $x$ — **показателем**. Например, $2^3=2\cdot2\cdot2=8$.

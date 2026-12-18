@@ -6,6 +6,9 @@ slug: excel-dollar
 order: 1
 updatedAt: 2026-11-27
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 Знак `$` закрепляет столбец или строку в ссылке на ячейку. Это нужно, чтобы ссылка не менялась при копировании или протягивании формулы.
 

@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { parseDocument } from 'yaml';
 import { z } from 'zod';
 
@@ -34,7 +35,7 @@ const attachmentPath = z.string().refine((value) => {
 }, 'Use a supported file in /uploads/');
 const topicSchema = z.object({
   subject: identifier, section: identifier, slug: identifier, title: text, isNew: z.boolean().default(false), isUpdated: z.boolean().default(false),
-  order, updatedAt: date, published: z.boolean().default(true), body: text,
+  order, updatedAt: date, createdAt: date.optional(), authorName: text.optional(), authorGithub: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/).optional(), published: z.boolean().default(true), body: text,
   attachmentsFirst: z.boolean().default(false),
   attachments: z.preprocess((value) => value === null ? undefined : value, z.array(attachmentPath).refine((files) => new Set(files).size === files.length, 'Duplicate attachments').default([])),
 });
@@ -92,6 +93,13 @@ export function loadContent(rootDir) {
       let data;
       try { data = document.toJS({ maxAliasCount: 50 }); } catch { throw new Error(label); }
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(label);
+      if (!data.createdAt) {
+        try {
+          const history = execFileSync('git', ['log', '--follow', '--diff-filter=A', '--format=%aI', '--', path.join('content', collection, name)], { cwd: rootDir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').filter(Boolean);
+          data.createdAt = history.at(-1)?.slice(0, 10);
+        } catch { /* A checkout may not include Git history. */ }
+        data.createdAt ||= new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      }
       return { ...data, body: lines.slice(closing + 1).join('\n').trim() };
     });
   }

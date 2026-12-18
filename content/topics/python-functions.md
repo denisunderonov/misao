@@ -6,6 +6,9 @@ title: 'Функции'
 order: 6
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Функция объединяет действия под одним именем. Её можно вызывать многократно с разными входными данными.

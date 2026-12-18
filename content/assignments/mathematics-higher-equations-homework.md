@@ -6,7 +6,9 @@ title: 'Домашнее задание. Уравнения высших сте�
 order: 1
 updatedAt: '2026-12-14'
 published: true
-isNew: true
+createdAt: 2026-12-14
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Решите восемь уравнений в действительных числах и запишите ход решения. Для уравнений с дробями укажите ОДЗ и проверьте найденные корни.
@@ -28,4 +30,4 @@ isNew: true
 7. $\dfrac{x^3}{\sqrt{x+1}}=0$.
 8. $\dfrac{1}{x+2}+\dfrac{2}{x+1}=0$.
 
-Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.

@@ -6,6 +6,9 @@ title: 'Домашнее задание. Корень n-й степени'
 order: 1
 updatedAt: '2026-12-04'
 published: true
+createdAt: 2026-12-04
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Решите пять задач и запишите ход решения. Все числа считаются действительными.
@@ -48,4 +51,4 @@ $$
 \frac{2}{\sqrt5-1}.
 $$
 
-Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.

@@ -6,6 +6,9 @@ title: 'Git и GitHub: основы'
 order: 1
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Зачем нужны Git и GitHub

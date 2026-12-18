@@ -6,7 +6,9 @@ title: 'Домашнее задание. Степень с действител�
 order: 2
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Решите пять задач и запишите ход решения. Используйте правила степеней и связь дробного показателя с корнем.
@@ -31,4 +33,4 @@ isNew: true
 
 Упростите выражение $(a^{1/2})^2\cdot a^{-1}$ при $a>0$. Затем найдите его значение при $a=4$.
 
-Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Сфотографируйте решения и отправьте фотографии на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.

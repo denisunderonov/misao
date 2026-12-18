@@ -6,6 +6,9 @@ title: 'Геометрия: фигуры, подобие и прямоуголь
 order: 8
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Начните с чертежа и условий

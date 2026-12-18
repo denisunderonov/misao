@@ -6,6 +6,9 @@ title: 'Степени и квадратные корни'
 order: 3
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Степень — компактное умножение

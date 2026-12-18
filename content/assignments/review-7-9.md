@@ -6,6 +6,9 @@ title: 'Повторение 7–9 класса'
 order: 1
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 # Повторение математики за 7–9 классы

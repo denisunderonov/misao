@@ -25,6 +25,46 @@
           "id": "higher-equations",
           "title": "Уравнения высших степеней",
           "order": 4
+        },
+        {
+          "id": "irrational-equations",
+          "title": "Иррациональные уравнения",
+          "order": 5
+        },
+        {
+          "id": "rational-inequalities",
+          "title": "Рациональные неравенства",
+          "order": 6
+        },
+        {
+          "id": "absolute-value",
+          "title": "Уравнения и неравенства с модулем",
+          "order": 7
+        },
+        {
+          "id": "exponential-functions",
+          "title": "Показательная функция",
+          "order": 8
+        },
+        {
+          "id": "logarithms",
+          "title": "Логарифмы",
+          "order": 9
+        },
+        {
+          "id": "logarithmic-functions",
+          "title": "Логарифмическая функция",
+          "order": 10
+        },
+        {
+          "id": "exponential-equations",
+          "title": "Показательные уравнения и неравенства",
+          "order": 11
+        },
+        {
+          "id": "logarithmic-equations",
+          "title": "Логарифмические уравнения и неравенства",
+          "order": 12
         }
       ],
       "isUpdated": true
@@ -58,7 +98,7 @@
     },
     {
       "id": "programming-algorithms",
-      "title": "ОП и алгоритмы",
+      "title": "Основы программирования",
       "icon": "code",
       "color": "mint",
       "sections": [
@@ -71,6 +111,19 @@
       "isUpdated": true
     },
     {
+      "id": "algorithms",
+      "title": "Алгоритмы",
+      "icon": "braces",
+      "color": "blue",
+      "sections": [
+        {
+          "id": "algorithms-basics",
+          "title": "Алгоритмы",
+          "order": 1
+        }
+      ]
+    },
+    {
       "id": "professional-it",
       "title": "ИТ в Профдеятельности",
       "icon": "database",
@@ -81,8 +134,7 @@
           "title": "Базы данных",
           "order": 1
         }
-      ],
-      "isUpdated": true
+      ]
     }
   ]
 }

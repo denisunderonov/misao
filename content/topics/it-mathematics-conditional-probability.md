@@ -10,6 +10,9 @@ attachmentsFirst: true
 attachments:
   - /uploads/2 занятие.pdf
   - /uploads/3 занятие.pdf
+createdAt: 2026-12-04
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 **Условная вероятность** — это вероятность события $A$, если уже известно, что произошло событие $B$. Мы рассматриваем не все исходы, а только те, которые удовлетворяют известному условию.

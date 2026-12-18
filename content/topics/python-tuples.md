@@ -6,7 +6,9 @@ title: 'Кортежи: tuple'
 order: 9
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Кортеж `tuple` — упорядоченная коллекция, которую нельзя изменить после создания. Он подходит для набора значений, который должен оставаться неизменным.

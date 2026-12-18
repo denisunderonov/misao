@@ -6,7 +6,9 @@ title: 'Установка PostgreSQL и настройка pgAdmin'
 order: 4
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 **PostgreSQL** — система управления базами данных: её сервер хранит данные и выполняет SQL-запросы. **pgAdmin** — графическая программа, через которую удобно подключаться к серверу и управлять базами. Для работы нужны и сервер PostgreSQL, и клиент pgAdmin.

@@ -6,6 +6,9 @@ title: 'Выражения, формулы и алгебраические др�
 order: 2
 updatedAt: '2026-11-20'
 published: true
+createdAt: 2026-11-20
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 ## Буква заменяет число

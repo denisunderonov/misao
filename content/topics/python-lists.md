@@ -6,7 +6,9 @@ title: 'Списки: list'
 order: 7
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Список `list` хранит несколько значений в определённом порядке. Его можно изменять: добавлять, заменять и удалять элементы. Значения могут повторяться.

@@ -6,6 +6,9 @@ title: 'Корень n-й степени'
 order: 1
 updatedAt: '2026-12-04'
 published: true
+createdAt: 2026-12-04
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Корень помогает ответить на вопрос: **какое число нужно возвести в степень, чтобы получить данное?** Например:

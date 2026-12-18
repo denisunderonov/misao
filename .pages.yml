@@ -104,6 +104,16 @@ content:
         pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
         description: 'Например linear-equations. Используйте латинские буквы, цифры и дефис. Сохраняйте код после публикации.'
       - { name: order, label: Порядок в разделе, type: number, required: true }
+      - name: createdAt
+        label: Дата добавления
+        description: Заполняется датой создания материала; не меняйте при редактировании.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+          time: false
+      - { name: authorName, label: Имя автора, type: string, default: 'Denis Andronov', required: true }
+      - { name: authorGithub, label: Логин GitHub автора, type: string, default: 'denisunderonov', required: true, pattern: '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$' }
       - name: updatedAt
         label: Дата обновления
         type: date
@@ -158,6 +168,16 @@ content:
         pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
         description: 'Латинские буквы, цифры и дефис. Задание может иметь такой же код, как связанная тема в базе знаний.'
       - { name: order, label: Порядок, type: number, required: true }
+      - name: createdAt
+        label: Дата добавления
+        description: Заполняется датой создания материала; не меняйте при редактировании.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+          time: false
+      - { name: authorName, label: Имя автора, type: string, default: 'Denis Andronov', required: true }
+      - { name: authorGithub, label: Логин GitHub автора, type: string, default: 'denisunderonov', required: true, pattern: '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$' }
       - name: updatedAt
         label: Дата обновления
         type: date
@@ -212,6 +232,16 @@ content:
         pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
         description: 'Латинские буквы, цифры и дефис. Задание может иметь такой же код, как связанная тема в базе знаний.'
       - { name: order, label: Порядок, type: number, required: true }
+      - name: createdAt
+        label: Дата добавления
+        description: Заполняется датой создания материала; не меняйте при редактировании.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+          time: false
+      - { name: authorName, label: Имя автора, type: string, default: 'Denis Andronov', required: true }
+      - { name: authorGithub, label: Логин GitHub автора, type: string, default: 'denisunderonov', required: true, pattern: '^[A-Za-z0-9]([A-Za-z0-9-]{0,37}[A-Za-z0-9])?$' }
       - name: updatedAt
         label: Дата обновления
         type: date

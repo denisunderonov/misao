@@ -6,7 +6,9 @@ title: 'Связь многие ко многим'
 order: 6
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Связь **многие ко многим (N:N)** возникает, когда одной записи первой таблицы могут соответствовать несколько записей второй, и наоборот.

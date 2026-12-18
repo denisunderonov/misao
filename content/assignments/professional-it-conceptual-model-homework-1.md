@@ -6,6 +6,9 @@ title: 'Домашнее задание №1. Концептуальная мо�
 order: 1
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Нарисуйте концептуальную модель базы данных на любую тему по вашему выбору. Например, можно выбрать библиотеку, кинотеатр или службу доставки.
@@ -14,4 +17,4 @@ published: true
 
 Для создания схемы можно использовать [draw.io](https://app.diagrams.net/). Также можно нарисовать её другим удобным способом.
 
-Отправьте готовую схему на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Отправьте готовую схему на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.

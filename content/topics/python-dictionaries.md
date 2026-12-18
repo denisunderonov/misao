@@ -6,7 +6,9 @@ title: 'Словари: dict'
 order: 10
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Словарь `dict` хранит пары **ключ: значение**. По ключу удобно быстро находить нужное значение, например цену товара.

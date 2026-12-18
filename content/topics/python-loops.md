@@ -6,6 +6,9 @@ title: 'Циклы'
 order: 5
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Цикл повторяет действия. `for` перебирает элементы последовательности, а `while` работает, пока его условие истинно.

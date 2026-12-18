@@ -6,6 +6,9 @@ title: 'Условные выражения'
 order: 4
 updatedAt: '2026-11-27'
 published: true
+createdAt: 2026-11-27
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Условие позволяет программе выбирать действие. Конструкция `if` выполняет блок, когда условие истинно; `elif` проверяет следующий вариант, а `else` выполняется, если предыдущие условия ложны.

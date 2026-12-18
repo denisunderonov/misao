@@ -6,7 +6,9 @@ title: 'Домашнее задание №3. Теория вероятност�
 order: 3
 updatedAt: '2026-12-11'
 published: true
-isNew: true
+createdAt: 2026-12-11
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Решите шесть задач. Запишите ход решения и укажите, какую формулу вы используете.
@@ -37,4 +39,4 @@ isNew: true
 
 ## Как сдать
 
-Отправьте выполненное задание на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Отправьте выполненное задание на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.

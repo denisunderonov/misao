@@ -6,6 +6,9 @@ title: 'Домашнее задание №2. Логическая модель 
 order: 2
 updatedAt: '2026-12-03'
 published: true
+createdAt: 2026-12-04
+authorName: Denis Andronov
+authorGithub: denisunderonov
 ---
 
 Возьмите свою концептуальную модель базы данных из предыдущего домашнего задания и на её основе постройте **логическую модель**.
@@ -14,4 +17,4 @@ published: true
 
 Для создания схемы можно использовать [draw.io](https://app.diagrams.net/) или другой удобный инструмент.
 
-Отправьте готовую схему на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию.
+Отправьте готовую схему на почту **[denisunderonov2@gmail.com](mailto:denisunderonov2@gmail.com)**. В теме письма укажите свою фамилию и номер домашнего задания или его название.
