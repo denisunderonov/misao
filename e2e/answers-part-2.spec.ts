@@ -26,7 +26,11 @@ test('карточки без подписей и выделение сообщ�
   await card.click();
   const notice = page.locator('.submission-notice');
   await expect(notice.locator('strong')).toHaveText('Отправлять преподавателю не нужно.');
-  expect(await notice.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.parentElement!).color)).toBe(true);
+  await expect(notice).toBeVisible();
+  await expect.poll(() => notice.evaluate(el => {
+    const parent = el.parentElement;
+    return parent !== null && getComputedStyle(el).color !== getComputedStyle(parent).color;
+  })).toBe(true);
   await page.locator('summary').click();
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(async () => {

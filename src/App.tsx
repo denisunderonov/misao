@@ -595,7 +595,7 @@ function MaterialCredit({ material }: { material: Topic }) {
   const date = material.createdAt?.split("-").reverse().join(".");
   const profile = material.authorGithub ? `https://github.com/${material.authorGithub}` : undefined;
   return <div className="material-credit">
-    {profile && <a className="material-avatar-link" href={profile} target="_blank" rel="noreferrer" aria-label={`Профиль GitHub: ${material.authorName || material.authorGithub}`}><img className="material-avatar" src={`${profile}.png?size=96`} alt="" onError={(event) => { event.currentTarget.hidden = true; }} /></a>}
+    {profile && <a className="material-avatar-link" href={profile} target="_blank" rel="noreferrer" aria-label={`Профиль GitHub: ${material.authorName || material.authorGithub}`}><img className="material-avatar" src={`${profile}.png?size=96`} alt="" loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} /></a>}
     <div className="material-credit-info">
       {profile && <a className="material-credit-author" href={profile} target="_blank" rel="noreferrer">{material.authorName || material.authorGithub}</a>}
       {date && <p>Добавлено: <time dateTime={material.createdAt}>{date}</time></p>}
@@ -704,7 +704,7 @@ function PageContent() {
     const cleanups: Array<() => void> = [];
     const images = [...page.querySelectorAll<HTMLImageElement>("img")];
     const loading = images.map((image) => {
-      image.loading = "eager";
+      if (new URL(image.currentSrc || image.src, window.location.href).origin === window.location.origin) image.loading = "eager";
       const decode = () => image.naturalWidth && typeof image.decode === "function"
         ? image.decode().catch(() => undefined)
         : Promise.resolve();
@@ -721,7 +721,7 @@ function PageContent() {
       });
     });
     if (document.fonts?.ready) loading.push(document.fonts.ready.then(() => undefined, () => undefined));
-    const timer = window.setTimeout(() => { if (!cancelled) setReadyPath(pathname); }, 8000);
+    const timer = window.setTimeout(() => { if (!cancelled) setReadyPath(pathname); }, 3000);
     Promise.all(loading).then(() => { if (!cancelled) { window.clearTimeout(timer); setReadyPath(pathname); } });
     return () => { cancelled = true; window.clearTimeout(timer); cleanups.forEach((cleanup) => cleanup()); };
   }, [pathname]);
