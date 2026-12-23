@@ -333,3 +333,6 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 .flight-key { display: inline-block; width: 27px; color: var(--pink); font-weight: 700; }
 .flight-table-panel h3 { margin-top: 24px; }
 .flight-table-panel:empty { display: none; }
+
+.page-content-pending { visibility: hidden; position: absolute; inset: 0; pointer-events: none; }
+.page-loading { display: grid; min-height: 260px; place-items: center; padding: 32px; font-size: 20px; }

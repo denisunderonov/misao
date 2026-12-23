@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
   NavLink,
@@ -691,7 +691,59 @@ function RouteEffects() {
   return null;
 }
 
+function PageContent() {
+  const { pathname } = useLocation();
+  const pageRef = useRef<HTMLDivElement>(null);
+  const [readyPath, setReadyPath] = useState<string | null>(null);
+  const ready = readyPath === pathname;
+
+  useLayoutEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+    let cancelled = false;
+    const cleanups: Array<() => void> = [];
+    const images = [...page.querySelectorAll<HTMLImageElement>("img")];
+    const loading = images.map((image) => {
+      image.loading = "eager";
+      const decode = () => image.naturalWidth && typeof image.decode === "function"
+        ? image.decode().catch(() => undefined)
+        : Promise.resolve();
+      if (image.complete) return decode();
+      return new Promise<void>((resolve) => {
+        const finish = () => { void decode().then(resolve); };
+        image.addEventListener("load", finish, { once: true });
+        image.addEventListener("error", finish, { once: true });
+        cleanups.push(() => {
+          image.removeEventListener("load", finish);
+          image.removeEventListener("error", finish);
+        });
+        if (image.complete) finish();
+      });
+    });
+    if (document.fonts?.ready) loading.push(document.fonts.ready.then(() => undefined, () => undefined));
+    const timer = window.setTimeout(() => { if (!cancelled) setReadyPath(pathname); }, 8000);
+    Promise.all(loading).then(() => { if (!cancelled) { window.clearTimeout(timer); setReadyPath(pathname); } });
+    return () => { cancelled = true; window.clearTimeout(timer); cleanups.forEach((cleanup) => cleanup()); };
+  }, [pathname]);
+
+  return <>
+    {!ready && <div className="page-loading" role="status">Загрузка материалов…</div>}
+    <div ref={pageRef} className={ready ? undefined : "page-content-pending"} aria-busy={!ready}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/knowledge" element={<KnowledgePage />} />
+        <Route path="/subjects/:subjectId" element={<SubjectPage />} />
+        <Route path="/subjects/:subjectId/topics/:slug" element={<TopicPage />} />
+        <Route path="/subjects/:subjectId/homework/:slug" element={<HomeworkPage />} />
+        <Route path="/subjects/:subjectId/assessments/:slug" element={<HomeworkPage assessment />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </div>
+  </>;
+}
+
 export function App() {
+  const { pathname } = useLocation();
   return (
     <>
       <a
@@ -707,21 +759,7 @@ export function App() {
       <RouteEffects />
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/knowledge" element={<KnowledgePage />} />
-          <Route path="/subjects/:subjectId" element={<SubjectPage />} />
-          <Route
-            path="/subjects/:subjectId/topics/:slug"
-            element={<TopicPage />}
-          />
-          <Route
-            path="/subjects/:subjectId/homework/:slug"
-            element={<HomeworkPage />}
-          />
-          <Route path="/subjects/:subjectId/assessments/:slug" element={<HomeworkPage assessment />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+        <PageContent key={pathname} />
       </main>
       <SiteFooter />
     </>

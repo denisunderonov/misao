@@ -128,6 +128,7 @@
       "title": "ИТ в Профдеятельности",
       "icon": "database",
       "color": "blue",
+      "isUpdated": true,
       "sections": [
         {
           "id": "databases",
