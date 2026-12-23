@@ -7,7 +7,7 @@ import {
   useLocation,
   useParams,
 } from "react-router-dom";
-import { Github, Mail } from "lucide-react";
+import { ChevronDown, Github, Mail } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
@@ -15,6 +15,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import { assetUrl, content, homeworkPath, topicPath } from "./lib/content";
 import type { Subject, Topic } from "./types";
+import { FlightDatabase } from "./FlightDatabase";
 
 const { site, subjects, topics, assignments = [], assessments = [] } = content;
 type Theme = "dark" | "light";
@@ -435,7 +436,7 @@ function KnowledgePage() {
       <div className="discipline-filter" ref={filterRef}>
         <span id="discipline-filter-label">Дисциплина</span>
         <button type="button" className="discipline-trigger" aria-labelledby="discipline-filter-label discipline-filter-value" aria-expanded={filterOpen} aria-controls="discipline-options" onClick={() => setFilterOpen(!filterOpen)}>
-          <span id="discipline-filter-value">{subjects.find((subject) => subject.id === subjectId)?.title ?? "Выберите дисциплину"}</span><span className="discipline-chevron" aria-hidden="true">⌄</span>
+          <span id="discipline-filter-value">{subjects.find((subject) => subject.id === subjectId)?.title ?? "Выберите дисциплину"}</span><ChevronDown className="discipline-chevron" aria-hidden="true" />
         </button>
         {filterOpen && <div className="discipline-options" id="discipline-options" aria-label="Выбор дисциплины">
           {[{ id: "", title: "Все дисциплины" }, ...subjects].map((subject) => <button type="button" key={subject.id} className={subjectId === subject.id && subjectId ? "is-selected" : ""} onClick={() => { setSubjectId(subject.id); setFilterOpen(false); filterRef.current?.querySelector<HTMLButtonElement>(".discipline-trigger")?.focus(); }}>{subject.title}</button>)}
@@ -495,6 +496,25 @@ function SubjectPage() {
 }
 
 function MarkdownBody({ body }: { body: string }) {
+  // Table data stays in the lesson Markdown, so edits in Pages CMS remain visible.
+  const dataSection = /^## Данные для примеров\s*\n([\s\S]*?)(?=^## |(?![\s\S]))/m.exec(body);
+  if (dataSection && dataSection.index !== undefined) {
+    const tablePattern = /\*\*(Company|Passenger|Trip|Pass_in_trip)[^\n]*\*\*\s*\n\s*(\|[^\n]*\|(?:\n\|[^\n]*\|)+)/g;
+    const matches = [...dataSection[1].matchAll(tablePattern)];
+    const names = ["Company", "Trip", "Passenger", "Pass_in_trip"] as const;
+    if (names.every((name) => matches.some((match) => match[1] === name))) {
+      const tables = Object.fromEntries(matches.map((match) => [match[1], match[2]])) as Record<(typeof names)[number], string>;
+      const intro = dataSection[1].slice(0, matches[0].index).trim();
+      const notes = dataSection[1].slice(matches[0].index).replace(tablePattern, "").trim();
+      return <>
+        {dataSection.index > 0 && <MarkdownBody body={body.slice(0, dataSection.index)} />}
+        <div className="prose"><h2>Данные для примеров</h2>{intro && <ReactMarkdown remarkPlugins={[remarkGfm]}>{intro}</ReactMarkdown>}</div>
+        <FlightDatabase tables={tables} />
+        {notes && <MarkdownBody body={notes} />}
+        <MarkdownBody body={body.slice(dataSection.index + dataSection[0].length)} />
+      </>;
+    }
+  }
   const hint = /^### (Подсказка [0-9]+|Показать ответ)\s*$/m.exec(body);
   if (hint && hint.index !== undefined) {
     const start = hint.index + hint[0].length;

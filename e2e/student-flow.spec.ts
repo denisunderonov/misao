@@ -183,14 +183,14 @@ test('прямые ссылки и перезагрузка работают д�
   ];
   test.skip(!materials.length, 'В репозитории пока нет опубликованных материалов обоих типов.');
   for (const { item, route } of materials) {
-    await page.goto(`./${route}`);
+    await page.goto(`./${route}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('article > h1')).toHaveText(item.title);
-    await page.reload();
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('article > h1')).toHaveText(item.title);
     await expectAttachments(page, item);
     await page.locator(`main a[href="${subjectRoute(item.subject)}"]`).click();
     await expect(page.getByRole('heading', { name: 'База знаний', exact: true })).toBeVisible();
-    await page.goBack();
+    await page.goBack({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('article > h1')).toHaveText(item.title);
   }
 });

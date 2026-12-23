@@ -278,8 +278,7 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 
 .discipline-filter { position: relative; display: grid; align-content: start; gap: 10px; font-size: 18px; }
 .discipline-trigger { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.discipline-chevron { font: 28px/1 system-ui, sans-serif; transition: transform .18s ease; }
-.discipline-trigger[aria-expanded="true"] .discipline-chevron { transform: rotate(180deg); }
+.discipline-chevron { display: block; flex: 0 0 24px; width: 24px; height: 24px; }
 .discipline-trigger:focus-visible, .discipline-options button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .discipline-options { position: absolute; z-index: 4; left: 0; right: 0; top: 100%; margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 12px 24px #0003; }
 .discipline-options button { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
@@ -313,3 +312,24 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 /* На контрольной работе дата находится правее декоративного значка. */
 .assessment-card .card-credit { left: 120px; background: transparent; padding: 0; }
 @media (max-width: 640px) { .assessment-card.material-card .card-credit { left: 105px; } }
+
+.flight-database { margin: 24px 0 32px; }
+.flight-instruction { margin: 0 0 16px; font-size: 18px; line-height: 1.6; }
+.flight-board-scroll { max-width: 100%; overflow-x: auto; border-radius: 20px; background: var(--surface); }
+.flight-board-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.flight-board { position: relative; width: 760px; height: 520px; background-image: radial-gradient(var(--border) 1px, transparent 1px); background-size: 22px 22px; }
+.flight-connectors { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--border); stroke: var(--border); stroke-width: 2; pointer-events: none; }
+.flight-entity { position: absolute; width: 276px; padding: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.flight-entity:hover, .flight-entity.is-selected { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+.flight-entity:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+.flight-company { left: 24px; top: 20px; }
+.flight-trip { left: 460px; top: 20px; }
+.flight-passenger { left: 24px; top: 320px; }
+.flight-pass_in_trip { left: 460px; top: 320px; }
+.flight-entity-header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--code); font-size: 18px; font-weight: 700; }
+.flight-fields { display: grid; padding: 8px 14px; }
+.flight-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.flight-field > span:last-child { color: var(--muted, var(--text)); opacity: .8; }
+.flight-key { display: inline-block; width: 27px; color: var(--pink); font-weight: 700; }
+.flight-table-panel h3 { margin-top: 24px; }
+.flight-table-panel:empty { display: none; }
