@@ -32,6 +32,8 @@ vi.mock('../src/lib/content', () => ({
 }));
 
 beforeEach(() => {
+  // jsdom does not fetch images; model completed image requests for interface tests.
+  vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
   localStorage.clear();
   delete document.documentElement.dataset.theme;
   document.documentElement.style.colorScheme = '';

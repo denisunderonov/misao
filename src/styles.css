@@ -335,4 +335,3 @@ details.prose > summary:focus-visible { outline: 3px solid var(--focus); outline
 .flight-table-panel:empty { display: none; }
 
 .page-content-pending { visibility: hidden; position: absolute; inset: 0; pointer-events: none; }
-.page-loading { display: grid; min-height: 260px; place-items: center; padding: 32px; font-size: 20px; }

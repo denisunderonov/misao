@@ -248,7 +248,7 @@ test('все страницы помещаются в экран и доступ
     await page.goto(`./${route}`);
     await expect(page.locator('main')).toBeVisible();
     await expect.poll(() => page.evaluate(() => location.hash)).toBe(route);
-    await expect(page.locator('main h1.page-title')).toHaveText(title);
+    await expect(page.locator('main h1.page-title:visible')).toHaveText(title);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('html')).toHaveAttribute('data-theme', testInfo.project.use.colorScheme as string);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `Горизонтальное переполнение: ${route}`).toBe(true);
@@ -438,13 +438,13 @@ test('header показывает сову, центрирует desktop-нав�
     await page.goto(`./${subjectRoute(subject.id)}`);
     await menuButton.click();
     await navLink.click();
-    await expect(page.locator('main h1.page-title')).toHaveText('Дисциплины');
+    await expect(page.locator('main h1.page-title:visible')).toHaveText('Дисциплины');
     await expect(navigation).toBeHidden();
     await expect(page.locator('main')).toBeFocused();
     await page.goto(`./${subjectRoute(subject.id)}`);
     await menuButton.click();
     await brand.click();
-    await expect(page.locator('main h1.page-title')).toHaveText('Дисциплины');
+    await expect(page.locator('main h1.page-title:visible')).toHaveText('Дисциплины');
     await expect(navigation).toBeHidden();
   }
 

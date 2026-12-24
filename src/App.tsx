@@ -6,6 +6,7 @@ import {
   Routes,
   useLocation,
   useParams,
+  type Location,
 } from "react-router-dom";
 import { ChevronDown, Github, Mail } from "lucide-react";
 import ReactMarkdown from "react-markdown";
@@ -675,8 +676,7 @@ function NotFoundPage() {
   );
 }
 
-function RouteEffects() {
-  const { pathname } = useLocation();
+function RouteEffects({ pathname }: { pathname: string }) {
   const initial = useRef(true);
 
   useEffect(() => {
@@ -691,11 +691,9 @@ function RouteEffects() {
   return null;
 }
 
-function PageContent() {
-  const { pathname } = useLocation();
+function PageContent({ location, visible, onReady }: { location: Location; visible: boolean; onReady: (location: Location) => void }) {
+  const { pathname } = location;
   const pageRef = useRef<HTMLDivElement>(null);
-  const [readyPath, setReadyPath] = useState<string | null>(null);
-  const ready = readyPath === pathname;
 
   useLayoutEffect(() => {
     const page = pageRef.current;
@@ -703,8 +701,12 @@ function PageContent() {
     let cancelled = false;
     const cleanups: Array<() => void> = [];
     const images = [...page.querySelectorAll<HTMLImageElement>("img")];
+    if (!document.fonts?.ready && images.every((image) => image.complete && !image.naturalWidth)) {
+      onReady(location);
+      return;
+    }
     const loading = images.map((image) => {
-      if (new URL(image.currentSrc || image.src, window.location.href).origin === window.location.origin) image.loading = "eager";
+      image.loading = "eager";
       const decode = () => image.naturalWidth && typeof image.decode === "function"
         ? image.decode().catch(() => undefined)
         : Promise.resolve();
@@ -721,15 +723,16 @@ function PageContent() {
       });
     });
     if (document.fonts?.ready) loading.push(document.fonts.ready.then(() => undefined, () => undefined));
-    const timer = window.setTimeout(() => { if (!cancelled) setReadyPath(pathname); }, 3000);
-    Promise.all(loading).then(() => { if (!cancelled) { window.clearTimeout(timer); setReadyPath(pathname); } });
-    return () => { cancelled = true; window.clearTimeout(timer); cleanups.forEach((cleanup) => cleanup()); };
+    Promise.all(loading).then(() => { if (!cancelled) onReady(location); });
+    return () => { cancelled = true; cleanups.forEach((cleanup) => cleanup()); };
   }, [pathname]);
 
   return <>
-    {!ready && <div className="page-loading" role="status">Загрузка материалов…</div>}
-    <div ref={pageRef} className={ready ? undefined : "page-content-pending"} aria-busy={!ready}>
-      <Routes>
+    <div ref={pageRef} className={visible ? undefined : "page-content-pending"} aria-hidden={!visible || undefined} inert={!visible || undefined}>
+      <img src={assetUrl("/owl-logo.svg")} alt="" hidden />
+      <img src={assetUrl("/library-wave.svg")} alt="" hidden />
+      {pathname === "/knowledge" && <img src={assetUrl("/images/owl-not-found.png")} alt="" hidden />}
+      <Routes location={location}>
         <Route path="/" element={<HomePage />} />
         <Route path="/knowledge" element={<KnowledgePage />} />
         <Route path="/subjects/:subjectId" element={<SubjectPage />} />
@@ -743,9 +746,17 @@ function PageContent() {
 }
 
 export function App() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const [displayed, setDisplayed] = useState<Location | null>(null);
+  const currentPath = useRef(location.pathname);
+  currentPath.current = location.pathname;
+  function showReadyPage(readyLocation: Location) {
+    if (readyLocation.pathname === currentPath.current) setDisplayed(readyLocation);
+  }
+  const pending = displayed?.pathname !== location.pathname;
+  const pages = displayed && pending ? [displayed, location] : [location];
   return (
-    <>
+    <div style={displayed ? undefined : { visibility: "hidden" }}>
       <a
         className="skip-link"
         href="#main-content"
@@ -756,12 +767,12 @@ export function App() {
       >
         Перейти к содержимому
       </a>
-      <RouteEffects />
+      {displayed && <RouteEffects pathname={displayed.pathname} />}
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
-        <PageContent key={pathname} />
+        {pages.map((page) => <PageContent key={page.pathname} location={page} visible={displayed?.pathname === page.pathname} onReady={showReadyPage} />)}
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }
